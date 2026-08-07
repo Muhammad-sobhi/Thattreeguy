@@ -1,0 +1,18 @@
+[0;1;32m●[0m php8.3-fpm.service - The PHP 8.3 FastCGI Process Manager
+     Loaded: loaded (]8;;file://That-Tree-Guy-Tree-Services/usr/lib/systemd/system/php8.3-fpm.service/usr/lib/systemd/system/php8.3-fpm.service]8;;; [0;1;32menabled[0m; preset: [0;1;32menabled[0m)
+     Active: [0;1;32mactive (running)[0m since Thu 2026-02-26 06:18:58 UTC; 6 days ago
+       Docs: ]8;;man:php-fpm8.3(8)man:php-fpm8.3(8)]8;;
+    Process: 414109 ExecStartPost=/usr/lib/php/php-fpm-socket-helper install /run/php/php-fpm.sock /etc/php/8.3/fpm/pool.d/www.conf 83 (code=exited, status=0/SUCCESS)
+   Main PID: 414093 (php-fpm8.3)
+     Status: "[0;1;36mProcesses active: 0, idle: 3, Requests: 14864, slow: 0, Traffic: 0.00req/sec[0m"
+      Tasks: 4 (limit: 2318)
+     Memory: 49.8M (peak: 79.3M swap: 15.8M swap peak: 15.8M)
+        CPU: 3min 57.669s
+     CGroup: /system.slice/php8.3-fpm.service
+             ├─[0;38;5;245m414093 "php-fpm: master process (/etc/php/8.3/fpm/php-fpm.conf)"[0m
+             ├─[0;38;5;245m658763 "php-fpm: pool www"[0m
+             ├─[0;38;5;245m659542 "php-fpm: pool www"[0m
+             └─[0;38;5;245m659760 "php-fpm: pool www"[0m
+
+Feb 26 06:18:58 That-Tree-Guy-Tree-Services systemd[1]: Starting php8.3-fpm.service - The PHP 8.3 FastCGI Process Manager...
+Feb 26 06:18:58 That-Tree-Guy-Tree-Services systemd[1]: Started php8.3-fpm.service - The PHP 8.3 FastCGI Process Manager.

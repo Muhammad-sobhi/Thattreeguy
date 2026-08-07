@@ -1,0 +1,32 @@
+name: Deploy React Dashboard
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: SSH and Deploy
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            mkdir -p /root/landscaping-frontend
+            cd /root/landscaping-frontend
+            
+            if [ ! -d ".git" ]; then
+              git clone https://github.com/Muhammad-sobhi/landscaping-frontend.git .
+            else
+              git pull origin main
+            fi
+            
+            sudo fuser -k 3001/tcp || true
+            docker rm -f landscaping-frontend || true
+            docker compose up -d --build

@@ -1,0 +1,41 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: landscaping-api
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    environment:
+      DB_HOST: mysql-db
+      DB_DATABASE: landscaping_db
+      DB_USERNAME: sail
+      DB_PASSWORD: password
+    depends_on:
+      - mysql-db
+    volumes:
+      - ./:/var/www
+    networks:
+      - app-network
+
+  mysql-db:
+    image: mysql:8.0
+    container_name: landscaping-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: landscaping_db
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_USER: sail
+      MYSQL_PASSWORD: password
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  mysql_data:

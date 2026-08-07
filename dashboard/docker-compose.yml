@@ -1,0 +1,9 @@
+services:
+  frontend:
+    build: .
+    container_name: landscaping-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    environment:
+      - VITE_API_BASE_URL=http://159.203.35.226:8000/api
