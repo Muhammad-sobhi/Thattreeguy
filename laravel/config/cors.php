@@ -22,7 +22,7 @@ return [
     'allowed_methods' => ['*'],
 
     // We pull this from your .env file
-     'allowed_origins' => ['https://thattreeguyts.com', 'https://dashboard.thattreeguyts.com'],
+     'allowed_origins' => explode(',', env('CORS_ALLOWED_ORIGINS', 'https://thattreeguyts.com,https://dashboard.thattreeguyts.com')),
 
     'allowed_origins_patterns' => [],
 

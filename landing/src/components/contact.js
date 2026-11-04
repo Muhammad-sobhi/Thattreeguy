@@ -180,7 +180,7 @@ export function Contact() {
       }
       if (!payload.preferred_date) delete payload.preferred_date
 
-      const response = await fetch("https://api.thattreeguyts.com/api/leads", {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.thattreeguyts.com"}/api/leads`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

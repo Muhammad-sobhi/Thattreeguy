@@ -20,7 +20,7 @@ function StoryForm() {
         setStatus('loading');
         try {
             // We use the browser's native fetch here to send the POST request
-            const response = await fetch(`http://localhost:8000/api/submit-story`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.thattreeguyts.com"}/api/submit-story`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

@@ -75,7 +75,7 @@ export function FloatingSubscribe() {
     e.preventDefault()
     setLoading(true)
     try {
-      await fetch("https://api.thattreeguyts.com/api/marketing/subscribe", {
+      await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.thattreeguyts.com"}/api/marketing/subscribe`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify({ email, phone }),
