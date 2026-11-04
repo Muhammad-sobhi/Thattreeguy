@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import api from '../api/axios';
+import ProspectsTab from '../components/ProspectsTab';
 import {
     Mail, Phone, Trash2, Send, Users, CheckCircle2,
     Clock, RotateCcw, Megaphone, X, History, MailCheck,
@@ -282,11 +283,11 @@ export default function Marketing() {
             )}
 
             {/* TABS */}
-            <div className="flex gap-2 border-b border-gray-100">
-                {['subscribers','campaigns'].map(t => (
+            <div className="flex gap-2 border-b border-gray-100 overflow-x-auto">
+                {['subscribers','prospects','campaigns'].map(t => (
                     <button key={t} onClick={() => setTab(t)}
-                        className={`px-5 py-3 font-black text-[10px] uppercase tracking-widest border-b-2 transition-all ${tab === t ? 'border-green-600 text-green-600' : 'border-transparent text-gray-400 hover:text-gray-600'}`}>
-                        {t === 'subscribers' ? `Subscribers (${leads.length})` : `Past Campaigns (${campaigns.length})`}
+                        className={`px-5 py-3 whitespace-nowrap font-black text-[10px] uppercase tracking-widest border-b-2 transition-all ${tab === t ? 'border-green-600 text-green-600' : 'border-transparent text-gray-400 hover:text-gray-600'}`}>
+                        {t === 'subscribers' ? `Subscribers (${leads.length})` : t === 'prospects' ? 'Prospects' : `Past Campaigns (${campaigns.length})`}
                     </button>
                 ))}
             </div>
@@ -351,6 +352,9 @@ export default function Marketing() {
                     )}
                 </div>
             )}
+
+            {/* ── PROSPECTS TAB ── */}
+            {tab === 'prospects' && <ProspectsTab/>}
 
             {/* ── CAMPAIGNS TAB ── */}
             {tab === 'campaigns' && (

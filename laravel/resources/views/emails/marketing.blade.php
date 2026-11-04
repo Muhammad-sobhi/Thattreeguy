@@ -84,6 +84,13 @@
       <tr>
         <td style="text-align:center;padding:28px 20px 40px;font-size:10px;color:#a0aec0;letter-spacing:2px;text-transform:uppercase;">
           That Tree Guy Tree Services &bull; Licensed &amp; Insured<br>&copy; {{ date('Y') }} All Rights Reserved
+          @if(!empty($unsubscribe_url))
+          <div style="margin-top:14px;font-size:11px;letter-spacing:0;text-transform:none;color:#a0aec0;line-height:1.6;">
+            You received this email because your business contact details are published on your website.<br>
+            66 Minnewawa Rd, Mississauga, ON L5G 1C7 Canada &bull;
+            <a href="{{ $unsubscribe_url }}" style="color:#718096;text-decoration:underline;">Unsubscribe</a>
+          </div>
+          @endif
         </td>
       </tr>
 

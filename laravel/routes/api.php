@@ -20,6 +20,9 @@ use App\Http\Controllers\Api\PortfolioItemController;
 use App\Http\Controllers\Api\ServiceController;
 use App\Http\Controllers\Api\TestimonialController;
 use App\Http\Controllers\Api\MarketingController;
+use App\Http\Controllers\Api\ProspectController;
+use App\Http\Controllers\Api\ProspectCampaignController;
+use App\Http\Controllers\Api\UnsubscribeController;
 use App\Http\Controllers\Api\EstimateController;
 Route::post('/login', [AuthController::class, 'login']);
 Route::get('/offers/{id}/approve', [OfferController::class, 'approve']);
@@ -36,6 +39,10 @@ Route::get('/services', [ServiceController::class, 'index']);
 Route::get('/public/testimonials', [TestimonialController::class, 'getApproved']); 
 Route::post('/submit-story', [TestimonialController::class, 'submitStory']);
 Route::post('/marketing/subscribe', [MarketingController::class, 'subscribe']);
+Route::middleware('throttle:30,1')->group(function () {
+    Route::get('/marketing/unsubscribe/{token}', [UnsubscribeController::class, 'show']);
+    Route::post('/marketing/unsubscribe/{token}', [UnsubscribeController::class, 'store']);
+});
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/users', [UserController::class, 'index']);
@@ -64,6 +71,28 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/marketing/send', [MarketingController::class, 'send']);
     Route::post('/marketing/upload-image', [MarketingController::class, 'uploadImage']);
     Route::delete('/marketing/campaigns/{id}', [MarketingController::class, 'deleteCampaign']);
+
+    Route::get('/marketing/prospects', [ProspectController::class, 'index']);
+    Route::get('/marketing/prospects/imports', [ProspectController::class, 'imports']);
+    Route::get('/marketing/prospects/export', [ProspectController::class, 'export']);
+    Route::post('/marketing/prospects/import', [ProspectController::class, 'import']);
+    Route::post('/marketing/prospects/classify', [ProspectController::class, 'classify']);
+    Route::post('/marketing/prospects/{id}/retry', [ProspectController::class, 'retry']);
+    Route::delete('/marketing/prospects/{id}', [ProspectController::class, 'destroy']);
+
+    Route::get('/marketing/outreach-campaigns', [ProspectCampaignController::class, 'index']);
+    Route::post('/marketing/outreach-campaigns', [ProspectCampaignController::class, 'store']);
+    Route::post('/marketing/outreach-campaigns/ai-template', [ProspectCampaignController::class, 'aiTemplate']);
+    Route::get('/marketing/outreach-campaigns/{id}', [ProspectCampaignController::class, 'show']);
+    Route::put('/marketing/outreach-campaigns/{id}', [ProspectCampaignController::class, 'update']);
+    Route::delete('/marketing/outreach-campaigns/{id}', [ProspectCampaignController::class, 'destroy']);
+    Route::post('/marketing/outreach-campaigns/{id}/test', [ProspectCampaignController::class, 'sendTest']);
+    Route::post('/marketing/outreach-campaigns/{id}/approve', [ProspectCampaignController::class, 'approve']);
+    Route::post('/marketing/outreach-campaigns/{id}/pause', [ProspectCampaignController::class, 'pause']);
+    Route::post('/marketing/outreach-campaigns/{id}/resume', [ProspectCampaignController::class, 'resume']);
+    Route::put('/marketing/outreach-emails/{id}', [ProspectCampaignController::class, 'updateEmail']);
+    Route::delete('/marketing/outreach-emails/{id}', [ProspectCampaignController::class, 'destroyEmail']);
+    Route::get('/marketing/outreach-emails/{id}/preview', [ProspectCampaignController::class, 'preview']);
 
     Route::get('/offers', [OfferController::class, 'allOffers']);
     Route::get('/offers/{offer}', [OfferController::class, 'show']);
