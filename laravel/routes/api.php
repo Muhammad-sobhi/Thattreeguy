@@ -76,6 +76,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/marketing/prospects/imports', [ProspectController::class, 'imports']);
     Route::get('/marketing/prospects/export', [ProspectController::class, 'export']);
     Route::post('/marketing/prospects/import', [ProspectController::class, 'import']);
+    Route::post('/marketing/prospects/import-directory', [ProspectController::class, 'importDirectory']);
+    Route::post('/marketing/prospects/imports/{id}/stop', [ProspectController::class, 'stopImport']);
     Route::post('/marketing/prospects/classify', [ProspectController::class, 'classify']);
     Route::post('/marketing/prospects/{id}/retry', [ProspectController::class, 'retry']);
     Route::delete('/marketing/prospects/{id}', [ProspectController::class, 'destroy']);

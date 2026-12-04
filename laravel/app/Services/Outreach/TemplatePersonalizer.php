@@ -15,9 +15,9 @@ class TemplatePersonalizer
     public function render(string $template, Prospect $prospect): string
     {
         $values = [
-            'company' => $prospect->company_name ?: $prospect->domain,
+            'company' => $prospect->company_name ?: $prospect->domain ?: 'your team',
             'city'    => $prospect->city ?: 'your area',
-            'website' => $prospect->domain,
+            'website' => $prospect->domain ?: 'your website',
         ];
 
         return preg_replace_callback(

@@ -5,7 +5,7 @@ import OutreachCampaigns from './OutreachCampaigns';
 import {
     Mail, Phone, Trash2, Globe, MapPin, Upload, Download, Loader2,
     RotateCcw, Search, FileSpreadsheet, ChevronLeft, ChevronRight, Link2,
-    CheckCircle2, Send, Users, Megaphone, Sparkles
+    CheckCircle2, Send, Users, Megaphone, Sparkles, BookOpen, Square, AlertCircle
 } from 'lucide-react';
 
 const STATUSES = [
@@ -13,6 +13,7 @@ const STATUSES = [
     { key: 'found',     label: 'Email Found' },
     { key: 'no_email',  label: 'No Email' },
     { key: 'duplicate', label: 'Already Known' },
+    { key: 'blocked',   label: 'Not Allowed' },
     { key: 'failed',    label: 'Failed' },
     { key: 'pending',   label: 'Checking' },
 ];
@@ -22,7 +23,18 @@ const STATUS_STYLES = {
     no_email:  'bg-orange-50 text-orange-500',
     duplicate: 'bg-gray-100 text-gray-500',
     failed:    'bg-red-50 text-red-500',
+    blocked:   'bg-yellow-50 text-yellow-700',
     pending:   'bg-blue-50 text-blue-500',
+};
+
+// "/contact" on the company's own site, or "directory.com/profile/B123" when found in a directory.
+const foundOn = (p) => {
+    try {
+        const url = new URL(p.source_url);
+        const host = url.hostname.replace(/^www\./, '');
+        if (p.domain && host === p.domain) return url.pathname === '/' ? 'home page' : url.pathname;
+        return host + (url.pathname === '/' ? '' : url.pathname);
+    } catch { return 'source page'; }
 };
 
 export default function ProspectsTab() {
@@ -44,9 +56,13 @@ export default function ProspectsTab() {
     const [category, setCategory] = useState('');
     const [ai, setAi] = useState({ enabled: false, categories: {}, unclassified: 0 });
     const [classifying, setClassifying] = useState(false);
+    const [directoryUrl, setDirectoryUrl] = useState('');
+    const [reading, setReading] = useState(false);
     const fileInputRef = useRef(null);
 
-    const activeImports = imports.filter(i => i.status === 'processing');
+    const activeImports = imports.filter(i => ['processing', 'discovering'].includes(i.status));
+    // Directory links that could not be read in the last day, with the reason.
+    const failedImports = imports.filter(i => i.status === 'failed' && i.type === 'directory' && Date.now() - new Date(i.created_at) < 86400000);
 
     const fetchProspects = useCallback(async () => {
         try {
@@ -113,8 +129,33 @@ export default function ProspectsTab() {
         }
     };
 
+    const handleReadDirectory = async (e) => {
+        e.preventDefault();
+        if (!directoryUrl.trim()) return;
+        setReading(true); setNotice(null);
+        try {
+            const res = await api.post('/marketing/prospects/import-directory', { url: directoryUrl.trim() });
+            setNotice({ type: 'success', text: res.data.message });
+            setDirectoryUrl(''); setStatus(''); setPage(1);
+            fetchImports();
+        } catch (err) {
+            const errors = err.response?.data?.errors;
+            setNotice({ type: 'error', text: errors ? Object.values(errors).flat()[0] : (err.response?.data?.message || 'Could not read this link') });
+        } finally { setReading(false); }
+    };
+
+    const handleStopImport = async (id) => {
+        await api.post(`/marketing/prospects/imports/${id}/stop`);
+        fetchImports();
+    };
+
     const handleRetry = async (id) => {
-        await api.post(`/marketing/prospects/${id}/retry`);
+        try {
+            await api.post(`/marketing/prospects/${id}/retry`);
+        } catch (err) {
+            setNotice({ type: 'error', text: err.response?.data?.message || 'Could not check again' });
+            return;
+        }
         setProspects(prev => prev.map(p => p.id === id ? { ...p, status: 'pending', error: null } : p));
         setTimeout(fetchProspects, 8000);
     };
@@ -195,6 +236,38 @@ export default function ProspectsTab() {
                 </button>
             </div>
 
+            {/* DIRECTORY LINK */}
+            <form onSubmit={handleReadDirectory} className="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-6 flex flex-col gap-4">
+                <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                        <BookOpen size={22}/>
+                    </div>
+                    <div className="flex-1">
+                        <p className="font-black text-gray-900">Find companies from a directory link</p>
+                        <p className="text-xs text-gray-400 mt-1">Paste a link to a public business directory (search results or member list). Every page is read, closed or inactive companies are skipped, and only contacts the directory publishes are kept. Sites that block bots or ask not to be used for marketing are not read.</p>
+                    </div>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-2">
+                    <div className="relative flex-1">
+                        <Link2 size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300"/>
+                        <input type="url" value={directoryUrl} onChange={e => setDirectoryUrl(e.target.value)} placeholder="https://directory-website.com/members?page=1"
+                            className="w-full pl-9 pr-3 py-3 bg-gray-50 border border-gray-100 rounded-xl text-xs font-medium outline-none focus:border-blue-400"/>
+                    </div>
+                    <button type="submit" disabled={reading || !directoryUrl.trim()}
+                        className="flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl font-black text-xs uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg disabled:opacity-50">
+                        {reading ? <Loader2 size={16} className="animate-spin"/> : <Search size={16}/>}
+                        {reading ? 'Starting...' : 'Read Link'}
+                    </button>
+                </div>
+            </form>
+
+            {failedImports.map(imp => (
+                <div key={imp.id} className="flex items-start gap-2 px-5 py-3 rounded-2xl text-xs font-bold bg-red-50 text-red-600">
+                    <AlertCircle size={14} className="shrink-0 mt-0.5"/>
+                    <span className="break-all">Could not read {imp.source_url}: {imp.error}</span>
+                </div>
+            ))}
+
             {notice && (
                 <div className={`px-5 py-3 rounded-2xl text-xs font-bold ${notice.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'}`}>
                     {notice.text}
@@ -204,14 +277,27 @@ export default function ProspectsTab() {
             {/* PROGRESS */}
             {activeImports.map(imp => {
                 const pct = imp.total_rows ? Math.round((imp.processed_rows / imp.total_rows) * 100) : 0;
+                const isDirectory = imp.type === 'directory';
+                const label = imp.status === 'discovering'
+                    ? `Reading directory pages (${imp.pages_read} read)`
+                    : isDirectory ? 'Checking companies' : 'Checking websites';
                 return (
                     <div key={imp.id} className="bg-white rounded-2xl border border-gray-100 p-4 space-y-2">
-                        <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest">
+                        <div className="flex justify-between items-center gap-3 text-[10px] font-black uppercase tracking-widest">
                             <span className="text-gray-500 flex items-center gap-2 truncate">
-                                <Loader2 size={12} className="animate-spin text-green-600 shrink-0"/>Checking websites • {imp.file_name}
+                                <Loader2 size={12} className="animate-spin text-green-600 shrink-0"/>{label} • {imp.file_name}
                             </span>
-                            <span className="text-green-600 shrink-0">{imp.processed_rows} / {imp.total_rows}</span>
+                            <span className="flex items-center gap-3 shrink-0">
+                                <span className="text-green-600">{imp.processed_rows} / {imp.total_rows}</span>
+                                {imp.status === 'discovering' && (
+                                    <button onClick={() => handleStopImport(imp.id)} title="Stop reading more pages (companies found so far are kept)"
+                                        className="flex items-center gap-1 text-gray-400 hover:text-red-500"><Square size={10}/>Stop</button>
+                                )}
+                            </span>
                         </div>
+                        {isDirectory && imp.skipped_rows > 0 && (
+                            <p className="text-[10px] text-gray-400 font-bold">{imp.skipped_rows.toLocaleString()} skipped (closed, expired or already in your list)</p>
+                        )}
                         <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                             <div className="h-full bg-green-600 transition-all duration-500" style={{ width: `${pct}%` }}/>
                         </div>
@@ -286,7 +372,7 @@ export default function ProspectsTab() {
                 ? <div className="p-10 text-center font-black text-gray-300 text-xs uppercase tracking-widest animate-pulse">Loading Prospects...</div>
                 : prospects.length === 0
                 ? <div className="bg-white rounded-[2rem] border border-gray-100 p-16 text-center text-gray-300 font-black uppercase text-[10px] tracking-widest">
-                    {totalCount === 0 ? 'Upload a file to start finding contacts' : 'No prospects match this filter'}
+                    {totalCount === 0 ? 'Upload a file or read a directory link to start finding contacts' : 'No prospects match this filter'}
                   </div>
                 : (
                 <div className="space-y-2">
@@ -304,11 +390,13 @@ export default function ProspectsTab() {
                                             <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-purple-50 text-purple-600 shrink-0">{ai.categories[p.category] || p.category}</span>
                                         )}
                                     </div>
-                                    {p.summary && <p className="text-xs text-gray-500 leading-relaxed">{p.summary}</p>}
-                                    <a href={p.website} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
-                                        className="flex items-center gap-2 text-xs text-gray-400 hover:text-green-600 truncate w-fit max-w-full">
-                                        <Globe size={12} className="shrink-0"/>{p.domain}
-                                    </a>
+                                    {(p.summary || p.description) && <p className="text-xs text-gray-500 leading-relaxed">{p.summary || p.description}</p>}
+                                    {p.website && (
+                                        <a href={p.website} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
+                                            className="flex items-center gap-2 text-xs text-gray-400 hover:text-green-600 truncate w-fit max-w-full">
+                                            <Globe size={12} className="shrink-0"/>{p.domain}
+                                        </a>
+                                    )}
                                     {p.email && (
                                         <div className="flex items-center gap-2 text-sm font-bold text-gray-900 truncate">
                                             <Mail size={13} className="text-gray-300 shrink-0"/>{p.email}
@@ -325,10 +413,13 @@ export default function ProspectsTab() {
                                         <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase ${STATUS_STYLES[p.status] || STATUS_STYLES.pending}`}>
                                             {p.status === 'pending' ? 'Checking...' : STATUSES.find(s => s.key === p.status)?.label}
                                         </span>
+                                        {p.listing_status && (
+                                            <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-gray-50 text-gray-500">{p.listing_status}</span>
+                                        )}
                                         {p.source_url && p.email && (
                                             <a href={p.source_url} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
                                                 className="flex items-center gap-1 text-[9px] text-gray-400 font-bold uppercase hover:text-green-600">
-                                                <Link2 size={10}/>Found on {new URL(p.source_url).pathname === '/' ? 'home page' : new URL(p.source_url).pathname}
+                                                <Link2 size={10}/>Found on {foundOn(p)}
                                             </a>
                                         )}
                                         {p.last_contacted_at && (
@@ -339,7 +430,7 @@ export default function ProspectsTab() {
                                 </div>
 
                                 <div className="flex items-center shrink-0">
-                                    {['failed', 'no_email'].includes(p.status) && (
+                                    {['failed', 'no_email'].includes(p.status) && (p.website || p.detail_url) && (
                                         <button onClick={e => { e.stopPropagation(); handleRetry(p.id); }} title="Check again"
                                             className="p-2 text-gray-300 hover:text-green-600 transition-colors">
                                             <RotateCcw size={16}/>

@@ -11,6 +11,10 @@ class Prospect extends Model
     public const STATUS_NO_EMAIL  = 'no_email';
     public const STATUS_DUPLICATE = 'duplicate';
     public const STATUS_FAILED    = 'failed';
+    // The listing asks not to be contacted for marketing.
+    public const STATUS_BLOCKED   = 'blocked';
+
+    public const STATUSES = [self::STATUS_PENDING, self::STATUS_FOUND, self::STATUS_NO_EMAIL, self::STATUS_DUPLICATE, self::STATUS_FAILED, self::STATUS_BLOCKED];
 
     protected $fillable = [
         'prospect_import_id',
@@ -28,6 +32,8 @@ class Prospect extends Model
         'summary',
         'ai_checked_at',
         'source_url',
+        'detail_url',
+        'listing_status',
         'status',
         'error',
         'scraped_at',

@@ -42,16 +42,17 @@ class ScrapeProspectJob implements ShouldQueue
                 default                  => Prospect::STATUS_NO_EMAIL,
             };
 
+            // Details already known (e.g. from a directory listing) are kept when the website has none.
             $prospect->update([
                 'company_name' => $prospect->company_name ?: $result['company_name'],
                 'email'        => $emails[0] ?? null,
                 'emails'       => $result['emails'],
-                'phone'        => $result['phone'],
-                'address'      => $result['address'],
-                'city'         => $result['city'],
-                'description'  => $result['description'],
+                'phone'        => $result['phone'] ?? $prospect->phone,
+                'address'      => $result['address'] ?? $prospect->address,
+                'city'         => $result['city'] ?? $prospect->city,
+                'description'  => $result['description'] ?? $prospect->description,
                 'page_excerpt' => $result['page_excerpt'],
-                'source_url'   => $result['source_url'],
+                'source_url'   => $result['emails'] !== [] || !$prospect->source_url ? $result['source_url'] : $prospect->source_url,
                 'status'       => $status,
                 'error'        => $status === Prospect::STATUS_DUPLICATE ? 'Email already in subscribers, clients, prospects or unsubscribe list' : null,
                 'scraped_at'   => now(),
@@ -68,20 +69,8 @@ class ScrapeProspectJob implements ShouldQueue
             ]);
         } finally {
             if ($this->countsTowardImport) {
-                $this->markProcessed($prospect->prospect_import_id);
+                ProspectImport::markProcessed($prospect->prospect_import_id);
             }
         }
-    }
-
-    private function markProcessed(?int $importId): void
-    {
-        if (!$importId) {
-            return;
-        }
-
-        ProspectImport::whereKey($importId)->increment('processed_rows');
-        ProspectImport::whereKey($importId)
-            ->whereColumn('processed_rows', '>=', 'total_rows')
-            ->update(['status' => 'completed']);
     }
 }

@@ -35,6 +35,11 @@ return [
         'model' => env('ANTHROPIC_MODEL', 'claude-opus-5-5'),
     ],
 
+    // Headless browser for reading directory pages built with JavaScript.
+    'chrome' => [
+        'path' => env('CHROME_PATH', '/usr/bin/chromium'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

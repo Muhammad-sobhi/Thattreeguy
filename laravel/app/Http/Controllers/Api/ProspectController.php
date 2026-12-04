@@ -3,10 +3,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\ClassifyProspectJob;
+use App\Jobs\DiscoverDirectoryPageJob;
+use App\Jobs\ScrapeDirectoryEntryJob;
 use App\Jobs\ScrapeProspectJob;
 use App\Models\Prospect;
 use App\Models\ProspectImport;
 use App\Services\Ai\ProspectAi;
+use App\Services\Prospecting\RobotsTxt;
 use App\Services\Prospecting\SpreadsheetReader;
 use App\Services\Prospecting\UrlGuard;
 use Illuminate\Http\Request;
@@ -19,7 +22,7 @@ class ProspectController extends Controller
     public function index(Request $request, ProspectAi $ai)
     {
         $validated = $request->validate([
-            'status'    => 'nullable|in:pending,found,no_email,duplicate,failed',
+            'status'    => 'nullable|in:' . implode(',', Prospect::STATUSES),
             'category'  => 'nullable|string|max:50',
             'search'    => 'nullable|string|max:100',
             'import_id' => 'nullable|integer',
@@ -57,9 +60,9 @@ class ProspectController extends Controller
 
         // Prospects scraped before AI was set up have no saved page text: re-check
         // their website first (the scrape job queues the categorization itself).
-        $prospects = $this->unclassified()->get(['id', 'page_excerpt']);
+        $prospects = $this->unclassified()->get(['id', 'page_excerpt', 'website']);
         foreach ($prospects as $prospect) {
-            $prospect->page_excerpt === null
+            $prospect->page_excerpt === null && $prospect->website
                 ? ScrapeProspectJob::dispatch($prospect->id, false)
                 : ClassifyProspectJob::dispatch($prospect->id);
         }
@@ -76,6 +79,53 @@ class ProspectController extends Controller
     public function imports()
     {
         return response()->json(ProspectImport::latest('id')->limit(10)->get());
+    }
+
+    /** Read a business directory link page by page in the background. */
+    public function importDirectory(Request $request, UrlGuard $guard, RobotsTxt $robots)
+    {
+        $validated = $request->validate([
+            'url' => 'required|string|max:2048',
+        ]);
+
+        $url = trim($validated['url']);
+        if (!preg_match('#^https?://#i', $url)) {
+            $url = 'https://' . $url;
+        }
+        if (!filter_var($url, FILTER_VALIDATE_URL) || !$guard->normalize($url) || !$guard->isSafe($url)) {
+            return response()->json(['message' => 'Enter a valid public web address (https://...)'], 422);
+        }
+        if (!$robots->allows($url)) {
+            return response()->json(['message' => 'This website does not allow automated visits to this page (robots.txt)'], 422);
+        }
+        if (ProspectImport::where('type', 'directory')->where('source_url', $url)->whereIn('status', ['discovering', 'processing'])->exists()) {
+            return response()->json(['message' => 'This link is already being read'], 422);
+        }
+
+        $import = ProspectImport::create([
+            'type'       => 'directory',
+            'file_name'  => mb_substr(parse_url($url, PHP_URL_HOST), 0, 255),
+            'source_url' => $url,
+            'status'     => 'discovering',
+        ]);
+        DiscoverDirectoryPageJob::dispatch($import->id);
+
+        return response()->json([
+            'message' => 'Reading the directory. Companies appear below as they are found',
+            'import'  => $import,
+        ], 201);
+    }
+
+    /** Stop reading more pages of a directory (listings already found are kept). */
+    public function stopImport($id)
+    {
+        $import = ProspectImport::where('type', 'directory')->findOrFail($id);
+        if ($import->status === 'discovering') {
+            $import->update(['status' => 'processing', 'error' => 'Stopped by user']);
+            ProspectImport::whereKey($import->id)->whereColumn('processed_rows', '>=', 'total_rows')->update(['status' => 'completed']);
+        }
+
+        return response()->json(['message' => 'Stopped reading new pages']);
     }
 
     public function import(Request $request, SpreadsheetReader $reader, UrlGuard $guard)
@@ -130,10 +180,19 @@ class ProspectController extends Controller
     public function retry($id)
     {
         $prospect = Prospect::findOrFail($id);
-        $prospect->update(['status' => Prospect::STATUS_PENDING, 'error' => null]);
-        ScrapeProspectJob::dispatch($prospect->id, false);
 
-        return response()->json(['message' => 'Website queued for another check']);
+        // Directory listings are read again from the directory; others from their website.
+        $fromDirectory = $prospect->detail_url && $prospect->import?->plan && (!$prospect->website || $prospect->status === Prospect::STATUS_FAILED);
+        if (!$fromDirectory && !$prospect->website) {
+            return response()->json(['message' => 'This listing has no website to check'], 422);
+        }
+
+        $prospect->update(['status' => Prospect::STATUS_PENDING, 'error' => null]);
+        $fromDirectory
+            ? ScrapeDirectoryEntryJob::dispatch($prospect->id, false)
+            : ScrapeProspectJob::dispatch($prospect->id, false);
+
+        return response()->json(['message' => 'Queued for another check']);
     }
 
     public function destroy($id)
@@ -145,7 +204,7 @@ class ProspectController extends Controller
     public function export(Request $request)
     {
         $validated = $request->validate([
-            'status'    => 'nullable|in:pending,found,no_email,duplicate,failed',
+            'status'    => 'nullable|in:' . implode(',', Prospect::STATUSES),
             'category'  => 'nullable|string|max:50',
             'search'    => 'nullable|string|max:100',
             'import_id' => 'nullable|integer',
@@ -155,13 +214,13 @@ class ProspectController extends Controller
 
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Company', 'Website', 'Email', 'All Emails', 'Phone', 'Address', 'City', 'Type', 'Summary', 'Status', 'Email Found On', 'Notes'], ',', '"', '');
+            fputcsv($out, ['Company', 'Website', 'Email', 'All Emails', 'Phone', 'Address', 'City', 'Type', 'Summary', 'Status', 'Listing Status', 'Email Found On', 'Found At', 'Notes'], ',', '"', '');
             $query->chunk(500, function ($prospects) use ($out) {
                 foreach ($prospects as $p) {
                     fputcsv($out, array_map([$this, 'csvSafe'], [
                         $p->company_name, $p->website, $p->email, implode('; ', $p->emails ?? []),
                         $p->phone, $p->address, $p->city, ProspectAi::CATEGORIES[$p->category] ?? '', $p->summary,
-                        $p->status, $p->source_url, $p->error,
+                        $p->status, $p->listing_status, $p->source_url, $p->scraped_at?->toDateTimeString(), $p->error,
                     ]), ',', '"', '');
                 }
             });
