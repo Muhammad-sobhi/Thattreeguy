@@ -48,7 +48,10 @@ export default function Settings() {
         formData.append('settings[tax_rate]', settings.tax_rate);
         formData.append('settings[currency]', settings.currency);
         formData.append('logo', logoFile);
-        await api.put('/settings', formData);
+        await api.post('/settings', formData, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
+        setLogoFile(null);
       } else {
         await api.put('/settings', {
           settings: {
