@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import Sidebar from './components/Sidebar';
@@ -21,6 +22,10 @@ import TestimonialManager from './pages/Testimonials';
 import Marketing from './pages/Marketing';
 import Estimates from './pages/Estimates';
 import EstimateDetails from './pages/EstimateDetails';
+import Blog from './pages/Blog';
+
+// Loaded on demand: the text editor is large and only super admins use it.
+const BlogPostForm = lazy(() => import('./pages/BlogPostForm'));
 
 const ProtectedRoute = ({ children, allowedRoles = [] }) => {
   const { isAuthenticated, user, loading } = useAuth();
@@ -83,6 +88,8 @@ function AppContent() {
             <Route path="/testimonials" element={<ProtectedRoute allowedRoles={['super_admin']}><TestimonialManager /></ProtectedRoute>} />
             <Route path="/expenses" element={<ProtectedRoute allowedRoles={['super_admin']}><Expenses /></ProtectedRoute>} />
             <Route path="/marketing" element={<ProtectedRoute allowedRoles={['super_admin']}><Marketing /></ProtectedRoute>} />
+            <Route path="/blog" element={<ProtectedRoute allowedRoles={['super_admin']}><Blog /></ProtectedRoute>} />
+            <Route path="/blog/:id" element={<ProtectedRoute allowedRoles={['super_admin']}><Suspense fallback={null}><BlogPostForm /></Suspense></ProtectedRoute>} />
 
             {/* SHARED PROTECTED ROUTES */}
             <Route path="/estimates" element={<ProtectedRoute><Estimates /></ProtectedRoute>} />

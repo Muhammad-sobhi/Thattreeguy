@@ -24,6 +24,8 @@ use App\Http\Controllers\Api\ProspectController;
 use App\Http\Controllers\Api\ProspectCampaignController;
 use App\Http\Controllers\Api\UnsubscribeController;
 use App\Http\Controllers\Api\EstimateController;
+use App\Http\Controllers\Api\BlogPostController;
+use App\Models\BlogPost;
 Route::post('/login', [AuthController::class, 'login']);
 Route::get('/offers/{id}/approve', [OfferController::class, 'approve']);
 Route::get('/public/landing-page', [SettingController::class, 'getLandingPageData']);
@@ -42,6 +44,13 @@ Route::post('/marketing/subscribe', [MarketingController::class, 'subscribe']);
 Route::middleware('throttle:30,1')->group(function () {
     Route::get('/marketing/unsubscribe/{token}', [UnsubscribeController::class, 'show']);
     Route::post('/marketing/unsubscribe/{token}', [UnsubscribeController::class, 'store']);
+});
+
+// Public blog. The website's server makes these requests for all visitors from one IP,
+// so they get their own limit instead of the 60/min per-IP one.
+Route::withoutMiddleware('throttle:api')->middleware('throttle:600,1')->group(function () {
+    Route::get('/public/blog', [BlogPostController::class, 'published']);
+    Route::get('/public/blog/{slug}', [BlogPostController::class, 'showPublished']);
 });
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -158,4 +167,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/testimonials/{id}/approve', [TestimonialController::class, 'approve']);
     Route::delete('/testimonials/{id}', [TestimonialController::class, 'destroy']);
     Route::post('/jobs/{job}/send-story-request', [TestimonialController::class, 'sendRequest']);
+
+    // Blog routes (super admin only, see BlogPostPolicy)
+    Route::middleware('can:manage,' . BlogPost::class)->group(function () {
+        Route::get('/blog', [BlogPostController::class, 'index']);
+        Route::post('/blog', [BlogPostController::class, 'store']);
+        Route::post('/blog/images', [BlogPostController::class, 'uploadImage']);
+        Route::get('/blog/{post}', [BlogPostController::class, 'show']);
+        Route::put('/blog/{post}', [BlogPostController::class, 'update']);
+        Route::delete('/blog/{post}', [BlogPostController::class, 'destroy']);
+    });
 });

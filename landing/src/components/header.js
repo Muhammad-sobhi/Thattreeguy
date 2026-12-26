@@ -3,12 +3,14 @@
 import { useState, useEffect } from "react"
 import { Menu, X, ChevronDown } from "lucide-react"
 import Image from "next/image"
+import { usePathname } from "next/navigation"
 import { fetchData } from "@/lib/api"
 
 const navLinks = [
   { href: "#about", label: "About" },
   { href: "#portfolio", label: "Work" },
   { href: "#reviews", label: "Reviews" },
+  { href: "/blog", label: "Blog" },
   { href: "#contact", label: "Contact" },
 ]
 
@@ -17,6 +19,12 @@ export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [services, setServices] = useState([])
   const [dropdownOpen, setDropdownOpen] = useState(false)
+
+  // The sections and the dark hero behind the white menu only exist on the home page.
+  const isHome = usePathname() === "/"
+  const isSolid = isScrolled || !isHome
+  const linkTo = (href) => (isHome || !href.startsWith("#") ? href : `/${href}`)
+  const serviceLink = (service) => (isHome ? `#service-${service.id}` : "/#services")
 
   useEffect(() => {
     const getServices = async () => {
@@ -39,7 +47,7 @@ export function Header() {
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        isScrolled
+        isSolid
           ? "bg-background/80 backdrop-blur-md shadow-sm py-2"
           : "bg-transparent py-4"
       }`}
@@ -47,7 +55,7 @@ export function Header() {
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 lg:px-8">
         
         {/* Logo */}
-        <a href="#" className="flex items-center gap-3 group">
+        <a href={isHome ? "#" : "/"} className="flex items-center gap-3 group">
           <div className="relative flex h-10 w-10 items-center justify-center rounded-full bg-primary transition-transform duration-300 group-hover:scale-110 overflow-hidden">
             <div className="relative h-full w-full p-2">
               <Image
@@ -60,7 +68,7 @@ export function Header() {
             </div>
           </div>
           <span className={`font-serif text-xl font-semibold tracking-tight transition-colors ${
-            isScrolled ? "text-foreground" : "text-white"
+            isSolid ? "text-foreground" : "text-white"
           }`}>
             That Tree Guy
           </span>
@@ -77,7 +85,7 @@ export function Header() {
           >
             <button
               className={`flex items-center gap-1 text-sm font-medium transition-colors pb-1 ${
-                isScrolled 
+                isSolid 
                   ? "text-muted-foreground hover:text-foreground" 
                   : "text-white/80 hover:text-white"
               }`}
@@ -92,7 +100,7 @@ export function Header() {
                 {services.length > 0 ? services.map((service) => (
                   <a
                     key={service.id}
-                    href={`#service-${service.id}`}
+                    href={serviceLink(service)}
                     className="block px-4 py-3 text-sm text-gray-700 hover:bg-green-50 hover:text-primary rounded-xl transition-colors font-medium"
                     onClick={() => setDropdownOpen(false)}
                   >
@@ -102,7 +110,7 @@ export function Header() {
                    <span className="block px-4 py-3 text-xs text-gray-400">Loading services...</span>
                 )}
                 <div className="border-t border-gray-50 mt-1 pt-1">
-                  <a href="#services" className="block px-4 py-3 text-xs font-bold uppercase tracking-widest text-primary hover:bg-green-50 rounded-xl">
+                  <a href={linkTo("#services")} className="block px-4 py-3 text-xs font-bold uppercase tracking-widest text-primary hover:bg-green-50 rounded-xl">
                     View All
                   </a>
                 </div>
@@ -113,9 +121,9 @@ export function Header() {
           {navLinks.map((link) => (
             <a
               key={link.href}
-              href={link.href}
+              href={linkTo(link.href)}
               className={`relative text-sm font-medium transition-colors after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-primary after:transition-all after:duration-300 hover:after:w-full pb-1 ${
-                isScrolled 
+                isSolid 
                   ? "text-muted-foreground hover:text-foreground" 
                   : "text-white/80 hover:text-white"
               }`}
@@ -124,7 +132,7 @@ export function Header() {
             </a>
           ))}
           <a
-            href="#contact"
+            href={linkTo("#contact")}
             className="ml-4 rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:shadow-lg"
           >
             Get Free Quote
@@ -134,7 +142,7 @@ export function Header() {
         {/* Mobile Menu Button */}
         <button
           type="button"
-          className={`lg:hidden rounded-sm p-2 ${isScrolled ? "text-foreground" : "text-white"}`}
+          className={`lg:hidden rounded-sm p-2 ${isSolid ? "text-foreground" : "text-white"}`}
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
         >
           {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -153,7 +161,7 @@ export function Header() {
             {services.map(service => (
               <a 
                 key={service.id} 
-                href={`#service-${service.id}`}
+                href={serviceLink(service)}
                 className="text-base text-foreground hover:text-primary font-medium"
                 onClick={() => setMobileMenuOpen(false)}
               >
@@ -165,7 +173,7 @@ export function Header() {
           {navLinks.map((link) => (
             <a
               key={link.href}
-              href={link.href}
+              href={linkTo(link.href)}
               className="block text-lg font-medium text-foreground hover:text-primary transition-colors"
               onClick={() => setMobileMenuOpen(false)}
             >

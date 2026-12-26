@@ -16,6 +16,9 @@ RUN apt-get update && apt-get install -y \
 # 2. Install PHP extensions
 RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip
 
+# Allow photo uploads (PHP's default limit is 2MB; the API accepts up to 5MB per image)
+RUN printf "upload_max_filesize=10M\npost_max_size=12M\n" > /usr/local/etc/php/conf.d/uploads.ini
+
 # 3. Get latest Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 

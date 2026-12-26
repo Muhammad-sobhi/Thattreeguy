@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
+import { usePathname } from "next/navigation"
 import { Leaf, Instagram, Facebook, Linkedin, Twitter } from "lucide-react"
 
 const footerLinks = {
@@ -23,7 +24,7 @@ const footerLinks = {
     { label: "Garden Planning Guide", href: "#" },
     { label: "Seasonal Calendar", href: "#" },
     { label: "FAQ", href: "#" },
-    { label: "Blog", href: "#" },
+    { label: "Blog", href: "/blog" },
   ],
 }
 
@@ -35,6 +36,10 @@ const serviceAreas = [
 export function Footer({ settings = {} }) {
   const [email, setEmail] = useState("")
   const [isSubscribed, setIsSubscribed] = useState(false)
+
+  // Section links only work on the home page, so other pages go there first.
+  const isHome = usePathname() === "/"
+  const linkTo = (href) => (isHome || !/^#./.test(href) ? href : `/${href}`)
 
   // UPDATED: Mapping to match exactly what your ContentManager saves
   const socialConfigs = [
@@ -129,7 +134,7 @@ export function Footer({ settings = {} }) {
               <ul className="space-y-3">
                 {links.map((link) => (
                   <li key={link.label}>
-                    <a href={link.href} className="text-sm text-background/70 hover:text-background transition-colors">
+                    <a href={linkTo(link.href)} className="text-sm text-background/70 hover:text-background transition-colors">
                       {link.label}
                     </a>
                   </li>

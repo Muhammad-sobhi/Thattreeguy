@@ -86,3 +86,18 @@
   align-items: center;
   justify-content: center;
 }
+
+/* Blog editor: Tailwind resets headings and lists, so the article text is styled here. */
+.article-editor {
+  @apply min-h-[420px] px-5 py-6 sm:px-8 sm:py-8 outline-none text-gray-700 leading-relaxed break-words;
+}
+.article-editor > * + * { @apply mt-4; }
+.article-editor h2 { @apply mt-8 text-2xl font-black tracking-tight text-gray-900; }
+.article-editor h3 { @apply mt-6 text-lg font-black text-gray-900; }
+.article-editor ul { @apply list-disc pl-6 space-y-1; }
+.article-editor ol { @apply list-decimal pl-6 space-y-1; }
+.article-editor blockquote { @apply border-l-4 border-green-600 pl-5 italic text-gray-500; }
+.article-editor a { @apply text-green-700 underline; }
+.article-editor hr { @apply my-8 border-gray-200; }
+.article-editor img { @apply max-w-full h-auto rounded-2xl; }
+.article-editor img.ProseMirror-selectednode { @apply ring-4 ring-green-500; }

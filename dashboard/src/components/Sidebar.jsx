@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { 
     LayoutDashboard, Briefcase, Receipt, LogOut, Sprout,
     Users, FileText, BarChart3, FileCheck, Settings, Menu, X, Users2, DollarSign,
-    MessageSquare, Megaphone, ClipboardList
+    MessageSquare, Megaphone, ClipboardList, Newspaper
 } from 'lucide-react';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
@@ -42,6 +42,7 @@ export default function Sidebar() {
         { path: '/invoices',  label: 'Invoices',    icon: <FileCheck size={20}/>,       roles: ['super_admin'] },
         { path: '/expenses',  label: 'Expenses',    icon: <Receipt size={20}/>,         roles: ['super_admin'] },
         { path: '/marketing', label: 'Marketing',   icon: <Megaphone size={20}/>,       roles: ['super_admin'] },
+        { path: '/blog',      label: 'Blog',        icon: <Newspaper size={20}/>,       roles: ['super_admin'] },
         { path: '/settings',  label: 'Settings',    icon: <Settings size={20}/>,        roles: ['super_admin'] },
         { path: '/testimonials', label: 'Testimonials', icon: <MessageSquare size={20}/>, roles: ['super_admin'] },
         { path: '/content-manager', label: 'Landing Page', icon: <Sprout size={20}/>,  roles: ['super_admin'] },
