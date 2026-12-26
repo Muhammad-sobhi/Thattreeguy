@@ -142,7 +142,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/expenses/{expense}', [ExpenseController::class, 'destroy']);
     Route::post('/jobs/{job}/expenses', [ExpenseController::class, 'store']);
 
-    Route::post('/settings', [SettingController::class, 'store']);
+    Route::post('/settings', [SettingController::class, 'update']);
     Route::put('/settings', [SettingController::class, 'update']);
 
     Route::post('services', [ServiceController::class, 'store']);
