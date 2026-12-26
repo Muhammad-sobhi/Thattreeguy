@@ -17,7 +17,8 @@ class MarketingController extends Controller
         ]);
         PotentialLead::updateOrCreate(
             ['email' => $validated['email']],
-            ['phone' => $validated['phone'] ?? null]
+            // The footer form has no phone field; keep the number saved earlier.
+            array_filter(['phone' => $validated['phone'] ?? null])
         );
         return response()->json(['message' => 'Subscribed successfully!'], 201);
     }

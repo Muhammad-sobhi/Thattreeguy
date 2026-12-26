@@ -36,6 +36,8 @@ const serviceAreas = [
 export function Footer({ settings = {} }) {
   const [email, setEmail] = useState("")
   const [isSubscribed, setIsSubscribed] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState("")
 
   // Section links only work on the home page, so other pages go there first.
   const isHome = usePathname() === "/"
@@ -49,12 +51,26 @@ export function Footer({ settings = {} }) {
     { icon: Linkedin, url: settings.social_linkedin, label: "LinkedIn" },
   ]
 
-  const handleSubscribe = (e) => {
+  const handleSubscribe = async (e) => {
     e.preventDefault()
-    if (email) {
+    setLoading(true)
+    setIsSubscribed(false)
+    setError("")
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.thattreeguyts.com"}/api/marketing/subscribe`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ email }),
+      })
+      if (!response.ok) throw new Error("Subscription failed")
+
       setIsSubscribed(true)
       setEmail("")
       setTimeout(() => setIsSubscribed(false), 3000)
+    } catch {
+      setError("Something went wrong. Please try again.")
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -82,11 +98,13 @@ export function Footer({ settings = {} }) {
                 />
                 <button
                   type="submit"
-                  className="px-6 py-3 rounded-sm bg-secondary text-secondary-foreground font-medium hover:bg-secondary/90 transition-colors"
+                  disabled={loading}
+                  className="px-6 py-3 rounded-sm bg-secondary text-secondary-foreground font-medium hover:bg-secondary/90 transition-colors disabled:opacity-60"
                 >
-                  {isSubscribed ? "Subscribed!" : "Subscribe"}
+                  {loading ? "Sending..." : isSubscribed ? "Subscribed!" : "Subscribe"}
                 </button>
               </form>
+              {error && <p role="alert" className="mt-3 text-sm text-red-300">{error}</p>}
             </div>
           </div>
         </div>
