@@ -28,7 +28,9 @@ use App\Http\Controllers\Api\BlogPostController;
 use App\Http\Middleware\IgnoreBotSubmissions;
 use App\Models\BlogPost;
 Route::post('/login', [AuthController::class, 'login']);
-Route::get('/offers/{id}/approve', [OfferController::class, 'approve']);
+// Opened from the quote email; both only work with the signature in that link (see Offer::approvalUrl).
+Route::get('/offers/{id}/approve', [OfferController::class, 'showApproval'])->name('offers.approve');
+Route::post('/offers/{id}/approve', [OfferController::class, 'approve']);
 Route::get('/public/landing-page', [SettingController::class, 'getLandingPageData']);
 
 // Website forms. 'forms' keeps their count apart from the other limits below.

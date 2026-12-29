@@ -164,15 +164,22 @@ class OfferController extends Controller
         return $pdf->download("Quote_QT-{$offer->id}.pdf");
     }
 
-    public function approve($id)
+    /** The page the quote email links to. It asks first, so link scanners that open URLs don't accept quotes by accident. */
+    public function showApproval(Request $request, $id)
     {
-        $offer = Offer::with(['lead', 'items'])->find($id);
-        if (!$offer) return response()->view('emails.approved', ['message' => 'Quote not found.'], 404);
-        if ($offer->status === 'accepted') {
-            return response()->view('emails.approved', ['message' => 'This quote has already been accepted. We will be in touch soon!']);
-        }
+        return $this->approvalPage($request->hasValidRelativeSignature() ? Offer::find($id) : null);
+    }
 
-        DB::transaction(function () use ($offer) {
+    /** The Accept button on that page. */
+    public function approve(Request $request, $id)
+    {
+        if (!$request->hasValidRelativeSignature()) return $this->approvalPage(null);
+
+        $offer = DB::transaction(function () use ($id) {
+            // Locked, so pressing the button twice cannot create two jobs.
+            $offer = Offer::with('items')->lockForUpdate()->find($id);
+            if (!$offer || $offer->status === 'accepted') return $offer;
+
             $materialsTotal = $offer->items
                 ->filter(fn($item) => strtolower($item->category) === 'material')
                 ->sum('total_price');
@@ -197,11 +204,19 @@ class OfferController extends Controller
                 }
             }
             $offer->update(['status' => 'accepted']);
+
+            return $offer;
         });
 
+        return $this->approvalPage($offer);
+    }
+
+    private function approvalPage(?Offer $offer)
+    {
         return response()->view('emails.approved', [
-            'message' => 'Thank you! Your quote has been accepted. We will contact you shortly to schedule your service.'
-        ]);
+            'offer' => $offer,
+            'email' => Setting::where('key', 'email')->value('value') ?: 'Muha@Thattreeguyts.com',
+        ], $offer ? 200 : 403);
     }
 
     public function destroy(Offer $offer)

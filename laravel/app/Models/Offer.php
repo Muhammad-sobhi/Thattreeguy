@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\URL;
 
 class Offer extends Model
 {
@@ -24,6 +25,12 @@ class Offer extends Model
             $count = self::whereYear('created_at', $year)->count() + 1;
             $offer->quote_number = $year . '-' . str_pad($count, 5, '0', STR_PAD_LEFT);
         });
+    }
+
+    /** The customer's link to accept this quote. The signature leaves out the domain, so it also holds behind a proxy. */
+    public function approvalUrl(): string
+    {
+        return url(URL::signedRoute('offers.approve', ['id' => $this->id], absolute: false));
     }
 
     public function lead()

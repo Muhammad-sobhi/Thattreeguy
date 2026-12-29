@@ -164,7 +164,7 @@
         @if(!isset($isPdf) || !$isPdf)
         <div class="actions-bar">
             <div class="label-sm" style="margin-bottom: 15px;">Ready to proceed with this quote?</div>
-            <a href="{{ url('/api/offers/'.$offer->id.'/approve') }}" class="btn btn-approve">&#10004; Accept Quote</a>
+            <a href="{{ $offer->approvalUrl() }}" class="btn btn-approve">&#10004; Accept Quote</a>
             <a href="mailto:{{ $settings->firstWhere('key', 'email')?->value ?? 'Muha@Thattreeguyts.com' }}?subject=Question regarding Quote #{{ $offer->quote_number }}" class="btn btn-query">&#9993; Ask a Question</a>
         </div>
         @endif
