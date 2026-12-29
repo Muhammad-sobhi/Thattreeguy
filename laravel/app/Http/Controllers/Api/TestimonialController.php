@@ -100,11 +100,12 @@ class TestimonialController extends Controller
 
     public function getApproved()
     {
-        return Testimonial::with('lead', 'job')
+        // Public: only what the website shows, never the customer's contact details or the job.
+        return Testimonial::with('lead:id,full_name')
             ->where('status', 'approved')
             ->whereNotNull('content')
             ->latest()
-            ->get();
+            ->get(['id', 'lead_id', 'content', 'rating']);
     }
 
     public function destroy($id)

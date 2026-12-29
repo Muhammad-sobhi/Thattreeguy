@@ -25,13 +25,17 @@ use App\Http\Controllers\Api\ProspectCampaignController;
 use App\Http\Controllers\Api\UnsubscribeController;
 use App\Http\Controllers\Api\EstimateController;
 use App\Http\Controllers\Api\BlogPostController;
+use App\Http\Middleware\IgnoreBotSubmissions;
 use App\Models\BlogPost;
 Route::post('/login', [AuthController::class, 'login']);
 Route::get('/offers/{id}/approve', [OfferController::class, 'approve']);
 Route::get('/public/landing-page', [SettingController::class, 'getLandingPageData']);
-Route::post('/leads', [LeadController::class, 'store']);
-Route::get('/invoices/{invoice}/download', [InvoiceController::class, 'download']);
-Route::post('/invoices/{invoice}/send', [InvoiceController::class, 'send']);
+
+// Website forms. 'forms' keeps their count apart from the other limits below.
+Route::middleware([IgnoreBotSubmissions::class, 'throttle:10,1,forms'])->group(function () {
+    Route::post('/leads', [LeadController::class, 'store']);
+    Route::post('/marketing/subscribe', [MarketingController::class, 'subscribe']);
+});
 
 Route::get('/settings', [SettingController::class, 'index']);
 Route::get('/portfolio', [PortfolioItemController::class, 'index']);
@@ -40,7 +44,6 @@ Route::get('/services', [ServiceController::class, 'index']);
 // Public testimonial routes
 Route::get('/public/testimonials', [TestimonialController::class, 'getApproved']); 
 Route::post('/submit-story', [TestimonialController::class, 'submitStory']);
-Route::post('/marketing/subscribe', [MarketingController::class, 'subscribe']);
 Route::middleware('throttle:30,1')->group(function () {
     Route::get('/marketing/unsubscribe/{token}', [UnsubscribeController::class, 'show']);
     Route::post('/marketing/unsubscribe/{token}', [UnsubscribeController::class, 'store']);
@@ -132,6 +135,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/earnings/{earning}', [EarningController::class, 'destroy']);
 
     Route::get('/invoices', [InvoiceController::class, 'index']);
+    Route::get('/invoices/{invoice}/download', [InvoiceController::class, 'download']);
+    Route::post('/invoices/{invoice}/send', [InvoiceController::class, 'send']);
     Route::post('/jobs/{job}/invoice', [InvoiceController::class, 'store']);
     Route::post('/invoices/{invoice}/pay', [InvoiceController::class, 'pay']);
     Route::post('/invoices/{invoice}/unpay', [InvoiceController::class, 'unpay']);
