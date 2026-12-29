@@ -1,187 +1,76 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { Menu, X, ChevronDown } from "lucide-react"
-import Image from "next/image"
+import { useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
-import { fetchData } from "@/lib/api"
+import { REVIEWS_URL } from "@/lib/site-content"
+import { SiteLink } from "./site-link"
 
-const navLinks = [
-  { href: "#about", label: "About" },
-  { href: "#portfolio", label: "Work" },
-  { href: "#reviews", label: "Reviews" },
-  { href: "/blog", label: "Blog" },
-  { href: "#contact", label: "Contact" },
-]
+const HEADER_HEIGHT = 70
 
-export function Header() {
-  const [isScrolled, setIsScrolled] = useState(false)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [services, setServices] = useState([])
-  const [dropdownOpen, setDropdownOpen] = useState(false)
-
-  // The sections and the dark hero behind the white menu only exist on the home page.
+export function Header({ services = [] }) {
+  // The menu is white while it lies over the film, which only the home page has.
   const isHome = usePathname() === "/"
-  const isSolid = isScrolled || !isHome
-  const linkTo = (href) => (isHome || !href.startsWith("#") ? href : `/${href}`)
-  const serviceLink = (service) => (isHome ? `#service-${service.id}` : "/#services")
+  const [isPastFilm, setIsPastFilm] = useState(false)
+  const menuRef = useRef(null)
 
   useEffect(() => {
-    const getServices = async () => {
-      const data = await fetchData('/services'); 
-      if (data) {
-        setServices(data);
+    const film = document.getElementById("film")
+    if (!film) return
+    const update = () => setIsPastFilm(film.getBoundingClientRect().bottom < HEADER_HEIGHT)
+    update()
+    window.addEventListener("scroll", update, { passive: true })
+    window.addEventListener("resize", update)
+    return () => {
+      window.removeEventListener("scroll", update)
+      window.removeEventListener("resize", update)
+    }
+  }, [isHome])
+
+  useEffect(() => {
+    const closeMenu = (event) => {
+      const menu = menuRef.current
+      if (!menu?.open) return
+      if (event.type === "keydown" ? event.key === "Escape" : !menu.contains(event.target) || event.target.closest("a")) {
+        menu.open = false
       }
     }
-    getServices();
-  }, [])
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50)
+    document.addEventListener("click", closeMenu)
+    document.addEventListener("keydown", closeMenu)
+    return () => {
+      document.removeEventListener("click", closeMenu)
+      document.removeEventListener("keydown", closeMenu)
     }
-    window.addEventListener("scroll", handleScroll)
-    return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        isSolid
-          ? "bg-background/80 backdrop-blur-md shadow-sm py-2"
-          : "bg-transparent py-4"
-      }`}
-    >
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 lg:px-8">
-        
-        {/* Logo */}
-        <a href={isHome ? "#" : "/"} className="flex items-center gap-3 group">
-          <div className="relative flex h-10 w-10 items-center justify-center rounded-full bg-primary transition-transform duration-300 group-hover:scale-110 overflow-hidden">
-            <div className="relative h-full w-full p-2">
-              <Image
-                src="/images/logo.png"
-                alt="That Tree Guy Logo"
-                fill
-                className="object-contain"
-                priority
-              />
-            </div>
-          </div>
-          <span className={`font-serif text-xl font-semibold tracking-tight transition-colors ${
-            isSolid ? "text-foreground" : "text-white"
-          }`}>
-            That Tree Guy
-          </span>
-        </a>
-
-        {/* Desktop Navigation */}
-        <div className="hidden lg:flex lg:items-center lg:gap-8">
-          
-          {/* Services Dropdown */}
-          <div 
-            className="relative group"
-            onMouseEnter={() => setDropdownOpen(true)}
-            onMouseLeave={() => setDropdownOpen(false)}
-          >
-            <button
-              className={`flex items-center gap-1 text-sm font-medium transition-colors pb-1 ${
-                isSolid 
-                  ? "text-muted-foreground hover:text-foreground" 
-                  : "text-white/80 hover:text-white"
-              }`}
-            >
-              Services <ChevronDown size={14} className={`transition-transform duration-300 ${dropdownOpen ? 'rotate-180' : ''}`} />
-            </button>
-
-            <div className={`absolute left-0 top-full pt-2 transition-all duration-300 ${
-              dropdownOpen ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 translate-y-2 pointer-events-none"
-            }`}>
-              <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden min-w-[220px] p-2">
-                {services.length > 0 ? services.map((service) => (
-                  <a
-                    key={service.id}
-                    href={serviceLink(service)}
-                    className="block px-4 py-3 text-sm text-gray-700 hover:bg-green-50 hover:text-primary rounded-xl transition-colors font-medium"
-                    onClick={() => setDropdownOpen(false)}
-                  >
-                    {service.title}
-                  </a>
-                )) : (
-                   <span className="block px-4 py-3 text-xs text-gray-400">Loading services...</span>
-                )}
-                <div className="border-t border-gray-50 mt-1 pt-1">
-                  <a href={linkTo("#services")} className="block px-4 py-3 text-xs font-bold uppercase tracking-widest text-primary hover:bg-green-50 rounded-xl">
-                    View All
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {navLinks.map((link) => (
-            <a
-              key={link.href}
-              href={linkTo(link.href)}
-              className={`relative text-sm font-medium transition-colors after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-primary after:transition-all after:duration-300 hover:after:w-full pb-1 ${
-                isSolid 
-                  ? "text-muted-foreground hover:text-foreground" 
-                  : "text-white/80 hover:text-white"
-              }`}
-            >
-              {link.label}
-            </a>
-          ))}
-          <a
-            href={linkTo("#contact")}
-            className="ml-4 rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:shadow-lg"
-          >
-            Get Free Quote
-          </a>
-        </div>
-
-        {/* Mobile Menu Button */}
-        <button
-          type="button"
-          className={`lg:hidden rounded-sm p-2 ${isSolid ? "text-foreground" : "text-white"}`}
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        >
-          {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
-      </nav>
-
-      {/* Mobile Menu */}
-      <div
-        className={`lg:hidden absolute top-full left-0 right-0 bg-background/95 backdrop-blur-md shadow-lg transition-all duration-300 overflow-hidden ${
-          mobileMenuOpen ? "max-h-[80vh] opacity-100" : "max-h-0 opacity-0"
-        }`}
-      >
-        <div className="px-6 py-6 space-y-4 border-t border-border overflow-y-auto">
-          <p className="text-[10px] font-black uppercase text-gray-400 tracking-widest">Our Services</p>
-          <div className="grid grid-cols-1 gap-3 pl-2">
-            {services.map(service => (
-              <a 
-                key={service.id} 
-                href={serviceLink(service)}
-                className="text-base text-foreground hover:text-primary font-medium"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                {service.title}
-              </a>
+    <header className={`site site-header ${isHome && !isPastFilm ? "" : "solid"}`}>
+      <SiteLink className="logo pf" href={isHome ? "#top" : "/"} aria-label="That Tree Guy, home">
+        <i /><span>That Tree Guy</span>
+      </SiteLink>
+      <nav aria-label="Main">
+        <details ref={menuRef}>
+          <summary>Services</summary>
+          <div>
+            {services.map((service) => (
+              <SiteLink key={service.id} href={service.scene ? `#service-${service.scene}` : "#services"}>{service.title}</SiteLink>
             ))}
+            <SiteLink href="#services"><b>View all</b></SiteLink>
+            <span className="xs">
+              <SiteLink href="#about">About</SiteLink>
+              <SiteLink href="/portfolio">Work</SiteLink>
+              <SiteLink href={REVIEWS_URL}>Reviews</SiteLink>
+              <SiteLink href="/blog">Blog</SiteLink>
+              <SiteLink href="#contact">Contact</SiteLink>
+            </span>
           </div>
-          <hr className="border-gray-100" />
-          {navLinks.map((link) => (
-            <a
-              key={link.href}
-              href={linkTo(link.href)}
-              className="block text-lg font-medium text-foreground hover:text-primary transition-colors"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              {link.label}
-            </a>
-          ))}
-        </div>
-      </div>
+        </details>
+        <SiteLink href="#about">About</SiteLink>
+        <SiteLink className="mob" href="/portfolio">Work</SiteLink>
+        <SiteLink href={REVIEWS_URL}>Reviews</SiteLink>
+        <SiteLink href="/blog">Blog</SiteLink>
+        <SiteLink href="#contact">Contact</SiteLink>
+      </nav>
+      <SiteLink className="pill" href="#contact">Get Free Quote</SiteLink>
     </header>
   )
 }

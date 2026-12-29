@@ -1,13 +1,13 @@
 import { Header } from "@/src/components/header"
 import { Footer } from "@/src/components/footer"
-import { getSettings } from "@/lib/blog"
+import { getServices, getSettings } from "@/lib/site"
 
 export default async function BlogLayout({ children }) {
-  const settings = await getSettings()
+  const [services, settings] = await Promise.all([getServices(), getSettings()])
 
   return (
     <>
-      <Header />
+      <Header services={services} />
       <main className="min-h-screen pt-32 pb-24 lg:pt-40">{children}</main>
       <Footer settings={settings} />
     </>

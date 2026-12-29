@@ -1,198 +1,122 @@
 "use client"
 
-import React, { useState } from "react"
-import { usePathname } from "next/navigation"
-import { Leaf, Instagram, Facebook, Linkedin, Twitter } from "lucide-react"
+import { useEffect, useRef } from "react"
+import { Facebook, Instagram, Linkedin, Twitter } from "lucide-react"
+import { PRIVACY_URL, REVIEWS_URL } from "@/lib/site-content"
+import { SiteLink } from "./site-link"
+import { BotTrap, useForm } from "./use-form"
 
-const footerLinks = {
-  services: [
-    { label: "Tree Care", href: "#services" },
-    { label: "Garden Design", href: "#services" },
-    { label: "Landscape Construction", href: "#services" },
-    { label: "Irrigation Systems", href: "#services" },
-    { label: "Seasonal Maintenance", href: "#services" },
+const COLUMNS = {
+  Services: [
+    ["Tree Care", "#services"],
+    ["Garden Design", "#services"],
+    ["Landscape Construction", "#services"],
+    ["Irrigation Systems", "#services"],
+    ["Seasonal Maintenance", "#services"],
   ],
-  company: [
-    { label: "About Us", href: "#about" },
-    { label: "Our Team", href: "#about" },
-    { label: "Portfolio", href: "#portfolio" },
-    { label: "Reviews", href: "#reviews" },
-    { label: "Careers", href: "#contact" },
+  Company: [
+    ["About Us", "#about"],
+    ["Our Team", "#about"],
+    ["Portfolio", "/portfolio"],
+    ["Reviews", REVIEWS_URL],
+    ["Careers", "#contact"],
   ],
-  resources: [
-    { label: "Tree Care Tips", href: "#" },
-    { label: "Garden Planning Guide", href: "#" },
-    { label: "Seasonal Calendar", href: "#" },
-    { label: "FAQ", href: "#" },
-    { label: "Blog", href: "/blog" },
+  Resources: [
+    ["Tree Care Tips", "/blog"],
+    ["Blog", "/blog"],
+    ["Privacy Policy", PRIVACY_URL],
   ],
 }
 
-const serviceAreas = [
-  "Toronto", "Oakville", "Mississauga", "Burlington", "Hamilton",
-  "Vancouver", "Calgary", "Ottawa", "Montreal"
+const SERVICE_AREAS = ["Toronto", "Oakville", "Mississauga", "Burlington", "Hamilton"]
+
+const SOCIAL_LINKS = [
+  ["Facebook", "social_facebook", Facebook],
+  ["Instagram", "social_instagram", Instagram],
+  ["Twitter", "social_twitter", Twitter],
+  ["LinkedIn", "social_linkedin", Linkedin],
 ]
 
-export function Footer({ settings = {} }) {
-  const [email, setEmail] = useState("")
-  const [isSubscribed, setIsSubscribed] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState("")
+const NEWSLETTER_MESSAGES = {
+  sent: "Thank you, you are subscribed.",
+  failed: "Something went wrong. Please try again.",
+}
 
-  // Section links only work on the home page, so other pages go there first.
-  const isHome = usePathname() === "/"
-  const linkTo = (href) => (isHome || !/^#./.test(href) ? href : `/${href}`)
-
-  // UPDATED: Mapping to match exactly what your ContentManager saves
-  const socialConfigs = [
-    { icon: Facebook, url: settings.social_facebook, label: "Facebook" },
-    { icon: Instagram, url: settings.social_instagram, label: "Instagram" },
-    { icon: Twitter, url: settings.social_twitter, label: "Twitter" },
-    { icon: Linkedin, url: settings.social_linkedin, label: "LinkedIn" },
-  ]
-
-  const handleSubscribe = async (e) => {
-    e.preventDefault()
-    setLoading(true)
-    setIsSubscribed(false)
-    setError("")
-    try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.thattreeguyts.com"}/api/marketing/subscribe`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({ email }),
-      })
-      if (!response.ok) throw new Error("Subscription failed")
-
-      setIsSubscribed(true)
-      setEmail("")
-      setTimeout(() => setIsSubscribed(false), 3000)
-    } catch {
-      setError("Something went wrong. Please try again.")
-    } finally {
-      setLoading(false)
-    }
-  }
+function Newsletter() {
+  const { status, onSubmit } = useForm("/marketing/subscribe")
 
   return (
-    <footer className="relative bg-foreground text-background">
-      {/* Newsletter Section */}
-      <div className="border-b border-background/10">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8 py-16">
-          <div className="grid lg:grid-cols-2 gap-8 items-center">
-            <div>
-              <h3 className="font-serif text-3xl font-medium">Stay Rooted in the Know</h3>
-              <p className="mt-4 text-background/70 max-w-md">
-                Subscribe for seasonal tips and landscaping inspiration delivered to your inbox.
-              </p>
-            </div>
-            <div>
-              <form onSubmit={handleSubscribe} className="flex gap-3">
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email"
-                  className="flex-1 px-4 py-3 rounded-sm bg-background/10 border border-background/20 text-background placeholder:text-background/50 focus:outline-none focus:border-background/40"
-                  required
-                />
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="px-6 py-3 rounded-sm bg-secondary text-secondary-foreground font-medium hover:bg-secondary/90 transition-colors disabled:opacity-60"
-                >
-                  {loading ? "Sending..." : isSubscribed ? "Subscribed!" : "Subscribe"}
-                </button>
-              </form>
-              {error && <p role="alert" className="mt-3 text-sm text-red-300">{error}</p>}
-            </div>
-          </div>
+    <div className="nl pad">
+      <div className="in">
+        <div>
+          <p className="pf">Stay Rooted in the Know</p>
+          <p className="sub">Subscribe for seasonal tips and landscaping inspiration delivered to your inbox.</p>
         </div>
+        <form onSubmit={onSubmit}>
+          <input name="email" type="email" autoComplete="email" required placeholder="Enter your email" aria-label="Enter your email" />
+          <BotTrap />
+          <button disabled={status === "sending"}>{status === "sending" ? "Sending..." : "Subscribe"}</button>
+          <span role="status">{NEWSLETTER_MESSAGES[status]}</span>
+        </form>
       </div>
+    </div>
+  )
+}
 
-      {/* Main Footer Content */}
-      <div className="mx-auto max-w-7xl px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 lg:gap-12">
-          <div className="col-span-2 md:col-span-4 lg:col-span-1">
-            <div className="flex items-center gap-2">
-              <div className="h-10 w-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground">
-                <Leaf className="h-5 w-5" />
-              </div>
-              <span className="font-serif text-xl font-semibold">That Tree Guy</span>
-            </div>
-            <p className="mt-4 text-sm text-background/70 leading-relaxed">
-              Transforming Canadian outdoor spaces since 2010. Expert tree care and landscape design.
-            </p>
-            
-            {/* DYNAMIC SOCIAL MEDIA SECTION */}
-            <div className="mt-6 flex gap-4">
-              {socialConfigs.map((social) => {
-                // Only render if the link exists in the database
-                if (!social.url) return null;
+/** The name across the whole page, rising as it scrolls into view. */
+function BigName() {
+  const ref = useRef(null)
 
-                return (
-                  <a 
-                    key={social.label}
-                    href={social.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-2 rounded-full border border-background/20 hover:bg-background/10 hover:border-background/40 transition-all"
-                    aria-label={social.label}
-                  >
-                    <social.icon className="h-4 w-4 text-background/70 hover:text-background" />
-                  </a>
-                )
-              })}
-            </div>
-          </div>
+  useEffect(() => {
+    const name = ref.current
+    const update = () => {
+      const { top } = name.getBoundingClientRect()
+      const offset = Math.min(1, Math.max(0, top / window.innerHeight)) * 30
+      name.style.setProperty("--y", `${offset.toFixed(1)}%`)
+    }
+    update()
+    window.addEventListener("scroll", update, { passive: true })
+    return () => window.removeEventListener("scroll", update)
+  }, [])
 
-          {Object.entries(footerLinks).map(([title, links]) => (
-            <div key={title}>
-              <h4 className="font-semibold text-sm uppercase tracking-wider mb-4 capitalize">{title}</h4>
-              <ul className="space-y-3">
-                {links.map((link) => (
-                  <li key={link.label}>
-                    <a href={linkTo(link.href)} className="text-sm text-background/70 hover:text-background transition-colors">
-                      {link.label}
-                    </a>
-                  </li>
+  return <div className="big" ref={ref} aria-hidden="true"><b>THAT TREE GUY</b></div>
+}
+
+export function Footer({ settings = {} }) {
+  const socialLinks = SOCIAL_LINKS.filter(([, key]) => /^https?:\/\//i.test(settings[key]))
+
+  return (
+    <footer className="site">
+      <Newsletter />
+      <div className="pad">
+        <div className="in fc">
+          <div>
+            <SiteLink className="logo pf" href="/"><i /><span>That Tree Guy</span></SiteLink>
+            <p className="sub">Transforming Canadian outdoor spaces. Expert tree care and landscape design.</p>
+            {socialLinks.length > 0 && (
+              <div className="social">
+                {socialLinks.map(([name, key, Icon]) => (
+                  <a key={name} href={settings[key]} target="_blank" rel="noopener noreferrer" aria-label={name}><Icon /></a>
                 ))}
-              </ul>
+              </div>
+            )}
+          </div>
+          {Object.entries(COLUMNS).map(([title, links]) => (
+            <div key={title}>
+              <h3>{title}</h3>
+              {links.map(([label, href]) => <SiteLink key={label} href={href}>{label}</SiteLink>)}
             </div>
           ))}
-
-          <div className="col-span-2 md:col-span-1">
-            <h4 className="font-semibold text-sm uppercase tracking-wider mb-4">Service Areas</h4>
-            <div className="flex flex-wrap gap-2">
-              {serviceAreas.map((area) => (
-                <span key={area} className="text-xs px-2 py-1 rounded-sm bg-background/10 text-background/70">
-                  {area}
-                </span>
-              ))}
-            </div>
+          <div>
+            <h3>Service Areas</h3>
+            <ul>{SERVICE_AREAS.map((area) => <li key={area}>{area}</li>)}</ul>
           </div>
         </div>
       </div>
-
-      {/* Bottom Bar */}
-      <div className="border-t border-background/10 relative z-10">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8 py-6">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <div className="flex flex-wrap justify-center gap-4 text-xs text-background/50">
-              <span>&copy; {new Date().getFullYear()} That Tree Guy.</span>
-              <a href="#" className="hover:text-background">Privacy Policy</a>
-              <a href="#" className="hover:text-background">Terms</a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Decorative Text */}
-      <div className="absolute bottom-0 left-0 right-0 overflow-hidden pointer-events-none select-none">
-        <div className="font-serif text-[15vw] font-bold text-background/[0.02] whitespace-nowrap leading-none translate-y-1/3">
-          THAT TREE GUY
-        </div>
-      </div>
+      <BigName />
+      <p className="end">
+        &copy; {new Date().getFullYear()} That Tree Guy. The film and drag scene are illustrations made with AI. Portfolio photos and the photo of Muha are real.
+      </p>
     </footer>
   )
 }

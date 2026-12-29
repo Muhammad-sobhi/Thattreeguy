@@ -141,22 +141,8 @@
   }
 }
 
-@keyframes marquee {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-33.333%); }
-}
-
-.animate-marquee {
-  animation: marquee 30s linear infinite;
-}
-
-
 #nextjs-portal, 
 [data-nextjs-toast-wrapper],
 nextjs-portal {
   display: none !important;
-}
-
-html {
-  scroll-behavior: smooth;
 }

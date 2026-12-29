@@ -1,31 +1,20 @@
-const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.thattreeguyts.com"
 
 export const getImageUrl = (path) => {
-  if (!path) return "";
-  if (path.startsWith('http')) return path;
-  
-  // Images should point directly to Koyeb because they don't have CORS issues 
-  // and aren't covered by our /api rewrite.
-  return `${BASE_URL}/storage/${path}`;
-};
+  if (!path) return ""
+  if (path.startsWith("http")) return path
+  return `${API_BASE_URL}/storage/${path}`
+}
 
-export const fetchData = async (endpoint) => {
-  try {
-    // IMPORTANT: We add /api here so the Next.js Rewrite catches it!
-    // This turns "/public/testimonials" into "https://thattreeguy.netlify.app/api/public/testimonials"
-    const res = await fetch(`${BASE_URL}/api${endpoint}`, {
-      cache: 'no-store',
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json'
-      }
-    });
-    
-    if (!res.ok) throw new Error(`Fetch failed: ${res.status}`);
-
-    return await res.json();
-  } catch (err) {
-    console.error("API Error:", err);
-    return null;
-  }
-};
+/** Sends one of the website forms from the visitor's browser. Throws the API's reason when it was not saved. */
+export const submitForm = async (endpoint, form) => {
+  const response = await fetch(`${API_BASE_URL}/api${endpoint}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(form),
+  })
+  if (response.ok) return
+  const { message } = await response.json().catch(() => ({}))
+  // Below 500 the API explains what to correct; its own failures mean nothing to a visitor.
+  throw new Error((response.status < 500 && message) || "Please try again in a moment.")
+}

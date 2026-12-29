@@ -1,8 +1,12 @@
 import type { NextConfig } from "next";
 
+// Dashboard photos come from the API, so Next.js may resize them.
+const api = new URL(process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.thattreeguyts.com");
+
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
+      new URL("/storage/**", api),
       {
         protocol: "http",
         hostname: "localhost",
@@ -15,6 +19,13 @@ const nextConfig: NextConfig = {
         pathname: "/storage/**",
       },
     ],
+  },
+  // The film's frames and clips never change under the same name; a new version needs a new file name.
+  async headers() {
+    return ["film", "phone", "video"].map((folder) => ({
+      source: `/${folder}/:file*`,
+      headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+    }));
   },
   // This solves the CORS "blocked by policy" errors
   async rewrites() {

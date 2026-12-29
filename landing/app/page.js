@@ -1,76 +1,44 @@
-"use client"
+import { About } from "@/src/components/about"
+import { Contact } from "@/src/components/contact"
+import { DragCompare } from "@/src/components/drag-compare"
+import { Film } from "@/src/components/film"
+import { Footer } from "@/src/components/footer"
+import { Header } from "@/src/components/header"
+import { Partners } from "@/src/components/Partners"
+import { RecentWork } from "@/src/components/recent-work"
+import { ScrollProgress } from "@/src/components/scroll-progress"
+import { Services } from "@/src/components/services"
+import { Strip } from "@/src/components/strip"
+import { Testimonials } from "@/src/components/testimonials"
+import { SITE_URL } from "@/lib/blog"
+import { byScene, getPortfolio, getServices, getSettings, getTestimonials, readAbout, readPartners } from "@/lib/site"
 
-import React, { useState, useEffect } from "react"
-import { Header } from "../src/components/header"
-import { Hero } from "../src/components/hero"
-import Services from "../src/components/services"
-import About from "../src/components/about"
-import Portfolio from "../src/components/portfolio"
-import TestimonialsSection from "../src/components/TestimonialsSection" 
-import { Contact } from "../src/components/contact"
-import { Footer } from "../src/components/footer"
-import { ScrollProgress } from "../src/components/scroll-progress"
-import { MarqueeText } from "../src/components/marquee-text"
-import Partners from "../src/components/Partners"
-import { fetchData } from "../lib/api"
+// Dashboard changes show up within a minute.
+export const revalidate = 60
 
-export default function Home() {
-  const [partners, setPartners] = useState([]);
-  const [settings, setSettings] = useState({});
+export const metadata = { alternates: { canonical: SITE_URL } }
 
-  
-    useEffect(() => {
-      async function loadData() {
-        const response = await fetchData('/public/landing-page');
-        
-        if (response) {
-          // 1. EXTRACT SETTINGS
-          const rawSettings = response.settings || response;
-          let flattened = {};
-          if (Array.isArray(rawSettings)) {
-            rawSettings.forEach(item => { flattened[item.key] = item.value; });
-            setSettings(flattened);
-          } else {
-            flattened = rawSettings;
-            setSettings(rawSettings);
-          }
-  
-          // 2. EXTRACT PARTNERS
-          // Your dashboard saves partners as a JSON string inside settings.partner_logos
-          if (flattened.partner_logos) {
-            try {
-              const parsedPartners = JSON.parse(flattened.partner_logos);
-              setPartners(parsedPartners);
-            } catch (e) {
-              console.error("Error parsing partners", e);
-              setPartners([]);
-            }
-          } else {
-            // Fallback to direct key if your backend sends it separately
-            const partnerData = response.partners || response.logos || [];
-            setPartners(partnerData);
-          }
-        }
-      }
-      loadData();
-    }, []);
-  
-    return (
-      <main className="relative overflow-x-hidden">
-        <ScrollProgress />
-        <Header />
-        <Hero />
-        <MarqueeText />
-        <Services />
-        <About settings={settings} />
-        <Portfolio />
-        
-        {/* This is placed between Portfolio and Testimonials */}
-        <Partners logos={partners} />
-        
-        <TestimonialsSection />
+export default async function Home() {
+  const [services, projects, settings, stories] = await Promise.all([
+    getServices(), getPortfolio(), getSettings(), getTestimonials(),
+  ])
+
+  return (
+    <>
+      <ScrollProgress />
+      <Header services={services} />
+      <main className="site" id="top">
+        <Film services={byScene(services)} />
+        <Strip />
+        <Services services={services} />
+        <DragCompare />
+        <About about={readAbout(settings)} />
+        <RecentWork projects={projects} />
+        <Partners partners={readPartners(settings)} />
+        <Testimonials stories={stories} />
         <Contact />
-        <Footer settings={settings} />
       </main>
-    )
-  }
+      <Footer settings={settings} />
+    </>
+  )
+}

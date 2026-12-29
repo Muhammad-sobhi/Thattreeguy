@@ -14,6 +14,7 @@ export default async function sitemap() {
 
   return [
     { url: SITE_URL },
+    { url: `${SITE_URL}/portfolio` },
     { url: `${SITE_URL}/blog` },
     ...articles.map((post) => ({ url: `${SITE_URL}/blog/${post.slug}`, lastModified: post.updated_at })),
   ]

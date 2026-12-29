@@ -1,10 +1,12 @@
 import { Playfair_Display, Inter } from 'next/font/google'
 import './globals.css'
-import { FloatingActionButton } from "@/src/components/floating-action-button"
-import { FloatingSubscribe } from "@/src/components/floating-subscribe"
+import './site.css'
+import { FloatingActions } from "@/src/components/floating-actions"
+import { SITE_URL } from "@/lib/blog"
 import Script from 'next/script'
 const playfair = Playfair_Display({ 
   subsets: ["latin"],
+  style: ["normal", "italic"],
   variable: '--font-serif'
 });
 
@@ -13,24 +15,22 @@ const inter = Inter({
   variable: '--font-sans'
 });
 
+const title = 'That Tree Guy | Tree Services in Toronto and the GTA'
+const description = 'That Tree Guy Tree Services: tree removal, pruning, hedge trimming, stump grinding, emergency tree service, tree health checks and lot clearing in Toronto and the GTA.'
+
 export const metadata = {
-  title: 'That Tree Guy | Professional Landscaping Services in Canada',
-  description: 'Transform your outdoor space with expert tree cutting, garden design, and landscape organization services across Canada.',
-  keywords: 'landscaping, tree cutting, garden design, landscape services, Canada, outdoor renovation, tree removal, garden organization',
-  openGraph: {
-    title: 'That Tree Guy | Professional Landscaping Services',
-    description: 'Expert tree cutting and garden design services across Canada',
-    type: 'website',
-  },
+  metadataBase: new URL(SITE_URL),
+  title,
+  description,
+  openGraph: { title, description, type: 'website', images: ['/images/s1.webp'] },
 }
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="scroll-smooth">
+    <html lang="en-CA">
 	<body className={`${inter.variable} ${playfair.variable} font-sans antialiased`}>
         {children}
-        <FloatingSubscribe />
-        <FloatingActionButton />
+        <FloatingActions />
 	<Script
           src="https://www.googletagmanager.com/gtag/js?id=G-E67C852E51"
           strategy="afterInteractive"
