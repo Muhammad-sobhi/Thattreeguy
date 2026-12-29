@@ -15,6 +15,9 @@ class BlogPostController extends Controller
 {
     private const PER_PAGE = 9;
 
+    /** Written here but shown on the website as a page of its own, so it is no article in the list. */
+    private const PRIVACY_POLICY = 'privacy-policy';
+
     /** Everything a card needs; the article body is only sent with a single post. */
     private const CARD_FIELDS = [
         'id', 'title', 'slug', 'category', 'excerpt', 'cover_image_path', 'cover_image_alt',
@@ -32,7 +35,9 @@ class BlogPostController extends Controller
             'per_page' => 'nullable|integer|between:1,100',
         ]);
 
-        $posts = BlogPost::published()
+        $articles = BlogPost::published()->where('slug', '!=', self::PRIVACY_POLICY);
+
+        $posts = (clone $articles)
             ->when($filters['category'] ?? null, fn ($q, $category) => $q->where('category', $category))
             ->orderByDesc('published_at')
             ->orderByDesc('id')
@@ -41,7 +46,7 @@ class BlogPostController extends Controller
 
         return response()->json([
             'posts'      => $posts,
-            'categories' => BlogPost::published()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
+            'categories' => $articles->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
         ]);
     }
 
