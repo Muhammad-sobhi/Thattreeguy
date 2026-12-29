@@ -93,6 +93,18 @@ class BlogPostTest extends TestCase
         $this->getJson('/api/public/blog/scheduled')->assertOk();
     }
 
+    public function test_privacy_policy_is_readable_but_not_listed_as_an_article(): void
+    {
+        $this->published(['slug' => 'live', 'category' => 'Tree Care']);
+        $this->published(['slug' => 'privacy-policy', 'category' => 'Company Info']);
+
+        $list = $this->getJson('/api/public/blog')->assertOk();
+        $this->assertSame(['live'], array_column($list->json('posts.data'), 'slug'));
+        $this->assertSame(['Tree Care'], $list->json('categories'));
+
+        $this->getJson('/api/public/blog/privacy-policy')->assertOk();
+    }
+
     public function test_list_is_paginated_newest_first_and_filters_by_category(): void
     {
         foreach (range(1, 10) as $day) {
