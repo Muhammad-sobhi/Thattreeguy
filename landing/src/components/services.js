@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react"
 import { ApiImage } from "./api-image"
+import { CallLink } from "./call-link"
+import { SiteLink } from "./site-link"
 
 export function Services({ services }) {
   const [active, setActive] = useState(services[0])
@@ -31,6 +33,10 @@ export function Services({ services }) {
                 <summary>{service.title}</summary>
                 <p>{service.description}</p>
                 <ul>{service.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
+                <div className="go">
+                  {service.page && <SiteLink className="more" href={service.page} aria-label={`Learn more about ${service.name.replace(":", "")}`}>Learn more</SiteLink>}
+                  <CallLink />
+                </div>
               </details>
             ))}
           </div>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { usePathname } from "next/navigation"
 import { PRIVACY_URL } from "@/lib/site-content"
+import { CallLink } from "./call-link"
 import { SiteLink } from "./site-link"
 import { BotTrap, useForm } from "./use-form"
 
@@ -11,7 +12,7 @@ const MESSAGES = {
   failed: "Something went wrong. Please try again.",
 }
 
-/** The special offer and back-to-top buttons. On the home page they wait until the film is over. */
+/** The special offer, back-to-top and call buttons. On the home page they wait until the film is over. */
 export function FloatingActions() {
   const pathname = usePathname()
   const [isShown, setIsShown] = useState(false)
@@ -51,6 +52,7 @@ export function FloatingActions() {
       <button type="button" aria-label="Back to top" onClick={scrollToTop}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7" /></svg>
       </button>
+      <CallLink className="tap" />
     </div>
   )
 }

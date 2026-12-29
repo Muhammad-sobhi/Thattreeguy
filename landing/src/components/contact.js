@@ -77,10 +77,10 @@ export function Contact() {
         </div>
         <div className="gr">
           <address>
-            <div><h3>Visit Us</h3><p>{CONTACT.address}</p></div>
+            <div><h3>Our base (service at your property only)</h3><p>{CONTACT.address}</p></div>
             <div><h3>Call Us</h3><a href={CONTACT.phoneLink}>{CONTACT.phone}</a></div>
             <div><h3>Email Us</h3><a href={`mailto:${CONTACT.email.toLowerCase()}`}>{CONTACT.email}</a></div>
-            <div><h3>Hours</h3><p>{CONTACT.hours}</p></div>
+            <div><h3>Hours</h3>{CONTACT.hours.map((line) => <p key={line}>{line}</p>)}</div>
           </address>
           <RequestForm />
         </div>

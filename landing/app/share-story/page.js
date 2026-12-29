@@ -6,7 +6,7 @@ import { getServices, getSettings } from "@/lib/site"
 
 export const revalidate = 60
 
-export const metadata = { title: "Share Your Story | That Tree Guy", robots: { index: false } }
+export const metadata = { title: "Share Your Story | That Tree Guy Tree Services", robots: { index: false } }
 
 export default async function ShareStoryPage() {
   const [services, settings] = await Promise.all([getServices(), getSettings()])

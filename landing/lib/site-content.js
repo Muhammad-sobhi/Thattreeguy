@@ -3,7 +3,8 @@
 
 /**
  * What belongs to a service besides its dashboard text, matched by words in its title:
- * its scene in the film, the clip and poster in the services list, and the short line shown in the film.
+ * its scene in the film, the clip and poster in the services list, the short line shown in the film,
+ * and its own page once it has one.
  * Order matters: "Hedge Trimming" is a hedge service, not a trimming one.
  */
 export const SERVICE_SCENES = [
@@ -19,7 +20,7 @@ export const SERVICE_SCENES = [
     line: "We clear trees, brush and stumps so you can get started.",
   },
   { key: "prune", match: /prun|trim/i, clip: "prune", poster: "prune" },
-  { key: "removal", match: /removal/i, clip: "tree", poster: "s1" },
+  { key: "removal", match: /removal/i, clip: "tree", poster: "s1", page: "/services/tree-removal" },
 ]
 
 export const DEFAULT_SERVICES = [
@@ -113,13 +114,15 @@ When you hire us, you're getting more than just a guy with a chainsaw. You're ge
   },
 }
 
+export const BUSINESS_NAME = "That Tree Guy Tree Services"
+
 export const CONTACT = {
   phone: "+1 647-712-2074",
   phoneLink: "tel:+16477122074",
   email: "Muha@Thattreeguyts.com",
   address: "66 Minnewawa Rd, Mississauga, ON L5G 1C7",
-  hours: "Mon-Sat: 8am - 9pm",
+  hours: ["Summer, Mon-Sat: 8am - 9pm", "Winter, Mon-Sat: 8am - 5pm"],
 }
 
 export const REVIEWS_URL = "https://maps.app.goo.gl/VixtEda5pM4thDwdA"
-export const PRIVACY_URL = "/blog/privacy-policy"
+export const PRIVACY_URL = "/privacy-policy"
