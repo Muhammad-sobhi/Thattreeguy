@@ -3,9 +3,11 @@ import { ApiImage } from "@/src/components/api-image"
 import { CallLink } from "@/src/components/call-link"
 import { Footer } from "@/src/components/footer"
 import { Header } from "@/src/components/header"
+import { JsonLd } from "@/src/components/json-ld"
 import { ScrollProgress } from "@/src/components/scroll-progress"
 import { SiteLink } from "@/src/components/site-link"
 import { SITE_URL } from "@/lib/blog"
+import { treeRemovalSchema } from "@/lib/schema"
 import { getPortfolio, getServices, getSettings } from "@/lib/site"
 
 export const revalidate = 60
@@ -80,6 +82,7 @@ export default async function TreeRemovalPage() {
 
   return (
     <>
+      <JsonLd data={treeRemovalSchema(QUESTIONS)} />
       <ScrollProgress />
       <Header services={services} />
       <main className="site">

@@ -111,6 +111,50 @@ export const BUSINESS_SCHEMA = {
   ],
 }
 
+/** The tree removal page only. The questions are the ones shown on the page. */
+export const treeRemovalSchema = (questions) => ({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Service",
+      "@id": "https://thattreeguyts.com/services/tree-removal#service",
+      name: "Tree Removal",
+      serviceType: "Tree removal",
+      url: "https://thattreeguyts.com/services/tree-removal",
+      description: "Tree removal in Mississauga, Toronto, Oakville, Brampton and the GTA, with permit guidance and full cleanup.",
+      provider: {
+        "@type": "HomeAndConstructionBusiness",
+        "@id": "https://thattreeguyts.com/#business",
+        name: "That Tree Guy Tree Services",
+        telephone: "+1-647-712-2074",
+        url: "https://thattreeguyts.com/",
+      },
+      areaServed: [
+        { "@type": "City", name: "Mississauga" },
+        { "@type": "City", name: "Toronto" },
+        { "@type": "City", name: "Oakville" },
+        { "@type": "City", name: "Brampton" },
+      ],
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: "https://thattreeguyts.com/" },
+        { "@type": "ListItem", position: 2, name: "Tree Removal", item: "https://thattreeguyts.com/services/tree-removal" },
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://thattreeguyts.com/services/tree-removal#faq",
+      mainEntity: questions.map(({ question, answer }) => ({
+        "@type": "Question",
+        name: question,
+        acceptedAnswer: { "@type": "Answer", text: answer },
+      })),
+    },
+  ],
+})
+
 /** Scheduled articles are last saved before they appear, so an article is never older than its publish date. */
 export const lastChanged = ({ published_at, updated_at }) =>
   new Date(updated_at) > new Date(published_at) ? updated_at : published_at
