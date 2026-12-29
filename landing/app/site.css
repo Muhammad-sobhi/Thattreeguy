@@ -157,7 +157,11 @@ main.site { background: var(--card); }
   z-index: 10;
 }
 
-@media (max-width: 760px) {
+@media (min-width: 1041px) and (max-width: 1170px) {
+  .site-header { gap: 16px; }
+  .site-header nav { gap: 14px; }
+}
+@media (max-width: 810px) {
   /* The number is in the menu and the call button; here only its icon fits. */
   .site-header > .call { width: 44px; flex: none; justify-content: center; border: 1px solid; border-radius: 50%; }
   .site-header > .call span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -169,18 +173,24 @@ main.site { background: var(--card); }
   .site-header nav > a.mob { display: block; }
   .site-header nav { gap: 18px; }
 }
-@media (max-width: 560px) {
+@media (max-width: 700px) {
   .site-header nav > a.mob { display: none; }
   .logo span { font-size: 18px; }
   .site-header { gap: 14px; }
   .pill { padding: 8px 16px; }
   .site-header details div { position: fixed; left: 16px; right: 16px; top: 66px; width: auto; }
 }
-@media (max-width: 430px) {
+@media (max-width: 540px) {
+  /* No room for the name next to the call button. */
   .logo span { display: none; }
-  .site-header { gap: 10px; }
+  .site-header { gap: 10px; justify-content: space-between; }
+  .site-header .logo { margin-right: 0; }
 }
-@media (max-width: 350px) {
+@media (max-width: 374px) {
+  .site-header { gap: 8px; }
+  .pill { padding: 8px 10px; }
+}
+@media (max-width: 355px) {
   .site-header > .call { display: none; }
 }
 
