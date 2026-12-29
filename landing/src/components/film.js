@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react"
 import { startFilm } from "@/lib/film-engine"
 import { FILM_LENGTH, SCENES, serviceStop } from "@/lib/film-scenes"
+import { CallLink } from "./call-link"
 import { SiteLink } from "./site-link"
 
 const StartProject = () => <SiteLink className="rust" href="#contact">Start Your Project</SiteLink>
@@ -14,7 +15,11 @@ function ServiceWords({ service, side = "", isLong }) {
       <h2 className={isLong ? "lg" : undefined}>{service.name} {service.nickname && <em>{service.nickname}</em>}</h2>
       <p>{service.line}</p>
       <ul>{service.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
-      <StartProject />
+      <div className="two">
+        <StartProject />
+        {service.page && <SiteLink className="glass" href={service.page} aria-label={`Learn more about ${service.name.replace(":", "")}`}>Learn more</SiteLink>}
+        <CallLink className="glass" />
+      </div>
     </div>
   )
 }
@@ -49,12 +54,13 @@ export function Film({ services }) {
         {/* The order of these blocks is the text number used in WORDS (film-scenes.js) */}
         <div className="say" ref={textsRef}>
           <div className="on">
-            <span className="badge">Serving Canada Since 2023</span>
-            <h1>Where Nature <em>Meets Design</em></h1>
-            <p>We transform outdoor spaces into living masterpieces. Expert tree care, garden design, and landscape artistry that elevates your property.</p>
+            <h1 className="badge">Tree Removal, Pruning and Hedge Trimming in Mississauga, Toronto and the GTA</h1>
+            <div className="title">Where Nature <em>Meets Design</em></div>
+            <p>That Tree Guy Tree Services removes, prunes and looks after trees and hedges across the GTA. ISA certified, fully insured, and we clean up after ourselves.</p>
             <div className="two">
               <StartProject />
               <SiteLink className="glass" href="/portfolio">View Our Work</SiteLink>
+              <CallLink className="glass" />
             </div>
             <dl>
               <div><dt>500+</dt><dd>Projects completed</dd></div>

@@ -22,7 +22,7 @@ const readParams = async (searchParams) => {
 
 export async function generateMetadata({ searchParams }) {
   const { category, page } = await readParams(searchParams)
-  const title = `${category || "Blog"} | That Tree Guy`
+  const title = `${category || "Blog"} | That Tree Guy Tree Services`
   const description = "Tree care, garden design and seasonal landscaping advice from That Tree Guy."
   const url = SITE_URL + listUrl(category, page)
 

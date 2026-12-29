@@ -1,6 +1,7 @@
 import { Playfair_Display, Inter } from 'next/font/google'
 import './globals.css'
 import './site.css'
+import { BusinessSchema } from "@/src/components/business-schema"
 import { FloatingActions } from "@/src/components/floating-actions"
 import { SITE_URL } from "@/lib/blog"
 import Script from 'next/script'
@@ -15,8 +16,8 @@ const inter = Inter({
   variable: '--font-sans'
 });
 
-const title = 'That Tree Guy | Tree Services in Toronto and the GTA'
-const description = 'That Tree Guy Tree Services: tree removal, pruning, hedge trimming, stump grinding, emergency tree service, tree health checks and lot clearing in Toronto and the GTA.'
+const title = 'That Tree Guy Tree Services | Tree Services in Toronto and the GTA'
+const description = 'Tree removal, pruning, hedge trimming and stump grinding in Mississauga, Toronto and the GTA. ISA certified and fully insured. Get a free quote.'
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -28,6 +29,9 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en-CA">
+      <head>
+        <BusinessSchema />
+      </head>
 	<body className={`${inter.variable} ${playfair.variable} font-sans antialiased`}>
         {children}
         <FloatingActions />

@@ -2,17 +2,21 @@
 
 import { useEffect, useRef } from "react"
 import { Facebook, Instagram, Linkedin, Twitter } from "lucide-react"
-import { PRIVACY_URL, REVIEWS_URL } from "@/lib/site-content"
+import { BUSINESS_NAME, PRIVACY_URL, REVIEWS_URL } from "@/lib/site-content"
+import { CallLink } from "./call-link"
+import { Logo } from "./logo"
 import { SiteLink } from "./site-link"
 import { BotTrap, useForm } from "./use-form"
 
 const COLUMNS = {
   Services: [
-    ["Tree Care", "#services"],
-    ["Garden Design", "#services"],
-    ["Landscape Construction", "#services"],
-    ["Irrigation Systems", "#services"],
-    ["Seasonal Maintenance", "#services"],
+    ["Tree Removal", "/services/tree-removal"],
+    ["Tree Pruning and Trimming", "#services"],
+    ["Hedge Trimming", "#services"],
+    ["Stump Grinding", "#services"],
+    ["Emergency Tree Service", "#services"],
+    ["Tree Health Check", "#services"],
+    ["Lot Clearing", "#services"],
   ],
   Company: [
     ["About Us", "#about"],
@@ -91,8 +95,9 @@ export function Footer({ settings = {} }) {
       <div className="pad">
         <div className="in fc">
           <div>
-            <SiteLink className="logo pf" href="/"><i /><span>That Tree Guy</span></SiteLink>
-            <p className="sub">Transforming Canadian outdoor spaces. Expert tree care and landscape design.</p>
+            <Logo href="/" />
+            <p className="sub">Tree removal, pruning, hedge trimming and stump grinding across the GTA.</p>
+            <CallLink />
             {socialLinks.length > 0 && (
               <div className="social">
                 {socialLinks.map(([name, key, Icon]) => (
@@ -115,7 +120,7 @@ export function Footer({ settings = {} }) {
       </div>
       <BigName />
       <p className="end">
-        &copy; {new Date().getFullYear()} That Tree Guy. The film and drag scene are illustrations made with AI. Portfolio photos and the photo of Muha are real.
+        &copy; {new Date().getFullYear()} {BUSINESS_NAME}. The film and drag scene are illustrations made with AI. Portfolio photos and the photo of Muha are real.
       </p>
     </footer>
   )

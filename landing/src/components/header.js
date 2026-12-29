@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 import { REVIEWS_URL } from "@/lib/site-content"
+import { CallLink } from "./call-link"
+import { Logo } from "./logo"
 import { SiteLink } from "./site-link"
 
 const HEADER_HEIGHT = 70
@@ -44,15 +46,13 @@ export function Header({ services = [] }) {
 
   return (
     <header className={`site site-header ${isHome && !isPastFilm ? "" : "solid"}`}>
-      <SiteLink className="logo pf" href={isHome ? "#top" : "/"} aria-label="That Tree Guy, home">
-        <i /><span>That Tree Guy</span>
-      </SiteLink>
+      <Logo href={isHome ? "#top" : "/"} />
       <nav aria-label="Main">
         <details ref={menuRef}>
           <summary>Services</summary>
           <div>
             {services.map((service) => (
-              <SiteLink key={service.id} href={service.scene ? `#service-${service.scene}` : "#services"}>{service.title}</SiteLink>
+              <SiteLink key={service.id} href={service.page || (service.scene ? `#service-${service.scene}` : "#services")}>{service.title}</SiteLink>
             ))}
             <SiteLink href="#services"><b>View all</b></SiteLink>
             <span className="xs">
@@ -61,6 +61,7 @@ export function Header({ services = [] }) {
               <SiteLink href={REVIEWS_URL}>Reviews</SiteLink>
               <SiteLink href="/blog">Blog</SiteLink>
               <SiteLink href="#contact">Contact</SiteLink>
+              <CallLink />
             </span>
           </div>
         </details>
@@ -70,6 +71,7 @@ export function Header({ services = [] }) {
         <SiteLink href="/blog">Blog</SiteLink>
         <SiteLink href="#contact">Contact</SiteLink>
       </nav>
+      <CallLink />
       <SiteLink className="pill" href="#contact">Get Free Quote</SiteLink>
     </header>
   )

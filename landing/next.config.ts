@@ -27,6 +27,10 @@ const nextConfig: NextConfig = {
       headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
     }));
   },
+  // The privacy policy used to be a blog article.
+  async redirects() {
+    return [{ source: "/blog/privacy-policy", destination: "/privacy-policy", permanent: true }];
+  },
   // This solves the CORS "blocked by policy" errors
   async rewrites() {
     return [

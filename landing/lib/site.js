@@ -24,6 +24,9 @@ const parseList = (value) => {
   }
 }
 
+/** The page of the service an article category or title is about, or null. */
+export const getServicePage = (text) => SERVICE_SCENES.find(({ match }) => match.test(text || ""))?.page ?? null
+
 const firstSentence = (text) => text.match(/^.*?[.!?](?=\s|$)/s)?.[0] ?? text
 
 const toService = ({ id, title, description, tags, image_path }) => {
@@ -41,6 +44,7 @@ const toService = ({ id, title, description, tags, image_path }) => {
     line: (isDesignText && scene?.line) || firstSentence(description || ""),
     tags: parseList(tags),
     scene: scene?.key ?? null,
+    page: scene?.page ?? null,
     clip: scene?.clip ? `/video/${scene.clip}.mp4` : null,
     image: scene ? `/images/${scene.poster}.webp` : getImageUrl(image_path),
   }

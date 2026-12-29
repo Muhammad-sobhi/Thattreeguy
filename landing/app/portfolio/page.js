@@ -1,3 +1,4 @@
+import { CallLink } from "@/src/components/call-link"
 import { Footer } from "@/src/components/footer"
 import { Header } from "@/src/components/header"
 import { PortfolioGallery } from "@/src/components/portfolio-gallery"
@@ -8,7 +9,7 @@ import { getPortfolio, getServices, getSettings } from "@/lib/site"
 
 export const revalidate = 60
 
-const title = "Our Recent Work | That Tree Guy"
+const title = "Our Recent Work | That Tree Guy Tree Services"
 const description = "Photos of tree removal, pruning, hedge trimming, stump grinding and lot clearing jobs by That Tree Guy in Toronto and the GTA."
 const url = `${SITE_URL}/portfolio`
 
@@ -32,7 +33,10 @@ export default async function PortfolioPage() {
         <section className="band">
           <div className="in">
             <PortfolioGallery projects={projects} />
-            <SiteLink className="rust" href="#contact">Start Your Project</SiteLink>
+            <div className="two">
+              <SiteLink className="rust" href="#contact">Start Your Project</SiteLink>
+              <CallLink />
+            </div>
           </div>
         </section>
       </main>
